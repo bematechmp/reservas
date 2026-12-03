@@ -1236,6 +1236,7 @@
             <div class="toolbar-row">
               <div id="resultCount" class="count"></div>
               <div class="toolbar-actions">
+                <button id="quickAwaitBtn" class="btn purple hidden" type="button" style="padding:9px 13px;font-size:13px">Ver aguardando conf.</button>
                 <button id="exportCsvBtn" class="btn secondary" type="button">Exportar CSV</button>
               </div>
             </div>
@@ -1609,6 +1610,7 @@
           </div>
           <div class="modal-actions">
             <button id="reopenBtn" type="button" class="btn danger tip hidden">Reabrir reserva<span class="tip-text">Exclusivo para ADMIN. Retorna o status para PENDENTE e remove a entrega.</span></button>
+            <button id="assignSelfBtn" type="button" class="btn secondary tip hidden">Atribuir a mim<span class="tip-text">Atribui esta reserva PARAQUEDA ao seu usuário administrador.</span></button>
             <button id="assignBtn" type="button" class="btn purple tip hidden">Atribuir reserva<span class="tip-text">Exclusivo para ADMIN. Atribui uma PARAQUEDA ao separador selecionado sem finalizar.</span></button>
             <button id="cancelResModal" type="button" class="btn secondary tip">Fechar<span class="tip-text">Fecha sem salvar.</span></button>
             <button id="finishBtn" class="btn success tip" type="submit">Finalizar reserva<span class="tip-text">Registra a entrega no sistema.</span></button>
@@ -1678,6 +1680,10 @@
       <div class="modal-body">
         <p id="kpiDetailSub" class="ficha-sub" style="margin:0 0 14px">-</p>
         <div id="kpiDetailSummary" class="ficha-grid cols-4"></div>
+        <div class="toolbar-row" style="margin:12px 0">
+          <input id="kpiDetailSearch" class="input" placeholder="Filtrar nesta ficha (reserva, modelo, separador)..." style="max-width:380px;height:38px">
+          <button id="kpiDetailExportBtn" class="btn secondary" type="button" style="padding:8px 12px;font-size:12px">Exportar CSV</button>
+        </div>
         <div class="table-box mobile" style="max-height:420px;overflow:auto">
           <table style="min-width:780px">
             <thead>
@@ -1994,7 +2000,7 @@
       $('#kpiNav').classList.toggle('hidden', isSep);
       $('#syncBtn').classList.toggle('hidden', isSep);
 
-      $('#myNav').classList.toggle('hidden', !isSep);
+      $('#myNav').classList.remove('hidden');
       $('#openNav').classList.toggle('hidden', !isSep);
       $('#histNav').classList.toggle('hidden', !isSep);
       $('#refreshBtn').classList.toggle('hidden', !isSep);
@@ -2037,7 +2043,9 @@
       S.user = d.user || S.user;
       S.role = d.role || S.role;
       S.rows = d.reservations || [];
-      S.mine = d.minhasReservas || [];
+      S.mine = (d.minhasReservas && d.minhasReservas.length)
+        ? d.minhasReservas
+        : S.rows.filter(r => r.tipo === 'PARAQUEDA' && r.separador === S.user);
       S.sla = d.sla || S.sla || { KIT: 2, PARAQUEDA: 2 };
       $('#slaKitInput').value = S.sla.KIT;
       $('#slaParaInput').value = S.sla.PARAQUEDA;
@@ -2065,6 +2073,11 @@
       const awaitBadge = $('#awaitBadge');
       awaitBadge.textContent = awaitingCount;
       awaitBadge.classList.toggle('hidden', awaitingCount === 0);
+      const qAwait = $('#quickAwaitBtn');
+      if (qAwait) {
+        qAwait.classList.toggle('hidden', awaitingCount === 0);
+        qAwait.textContent = `Aguardando conf. (${awaitingCount})`;
+      }
     }
 
     function opt(sel, vals, first = 'Todos') {
@@ -2078,7 +2091,10 @@
       opt($('#statusFilter'), statuses);
       opt($('#separatorFilter'), S.options.separadores);
       opt($('#openSepFilter'), ['GERAL', ...(S.options.separadores || [])]);
-      opt($('#separatorInput'), S.options.separadores, 'Selecione');
+      const sepOpts = S.role === 'ADMIN' && S.user && !(S.options.separadores || []).includes(S.user)
+        ? [S.user, ...(S.options.separadores || [])]
+        : (S.options.separadores || []);
+      opt($('#separatorInput'), sepOpts, 'Selecione');
       $('#modelList').innerHTML = (S.options.modelos || []).map(v => `<option value="${esc(v)}">`).join('');
 
       opt($('#kpiSep'), ['GERAL', ...(S.options.separadores || [])]);
@@ -2176,8 +2192,37 @@
       return html;
     }
 
+    let currentKpiSubset = [];
+
+    function renderKpiDetailRows() {
+      const q = ($('#kpiDetailSearch').value || '').trim().toUpperCase();
+      const filtered = q
+        ? currentKpiSubset.filter(r => [r.reserva, r.tipo, r.modelo, r.separador, r.recebedor, r.criadoPor, r.status].join(' ').toUpperCase().includes(q))
+        : currentKpiSubset;
+      const rows = filtered.slice(0, 200);
+      $('#kpiDetailRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
+          <td data-label="Solicitada">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Entrega / Espera">${r.status === 'FINALIZADO' ? fmtDate(r.dataEntrega) + ' ' : ''}${slaBadge(r)}</td>
+          <td data-label="Tipo">${esc(r.tipo || '—')}</td>
+          <td data-label="Modelo">${esc(r.modelo || '—')}</td>
+          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
+          <td data-label="Separador">${esc(r.separador || 'Aguardando')}</td>
+          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open-from-kpi="${esc(r.reserva)}">Abrir</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="9" class="empty">Nenhuma reserva neste grupo.</td></tr>';
+
+      $('#kpiDetailFootLeft').textContent = filtered.length > 200
+        ? `Exibindo as primeiras 200 de ${filtered.length} reservas.`
+        : `${filtered.length} reserva${filtered.length === 1 ? '' : 's'} listada${filtered.length === 1 ? '' : 's'}.`;
+    }
+
     function openKpiDetail(title, subtitle, subset, customMode = '') {
-      const total = subset.length;
+      currentKpiSubset = subset || [];
+      $('#kpiDetailSearch').value = '';
+      const total = currentKpiSubset.length;
       const totalItems = subset.reduce((s, r) => s + (Number(r.qtdItensSeparados) || 0), 0);
       const kits = subset.filter(r => r.tipo === 'KIT').length;
       const paras = subset.filter(r => r.tipo === 'PARAQUEDA').length;
@@ -2202,25 +2247,7 @@
       }
       $('#kpiDetailSummary').innerHTML = summaryBoxes.map(x => `<div class="ficha-box"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
 
-      const rows = subset.slice(0, 200);
-      $('#kpiDetailRows').innerHTML = rows.length ? rows.map(r => `
-        <tr>
-          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
-          <td data-label="Solicitada">${fmtDate(r.dataSolicitada)}</td>
-          <td data-label="Entrega / Espera">${r.status === 'FINALIZADO' ? fmtDate(r.dataEntrega) + ' ' : ''}${slaBadge(r)}</td>
-          <td data-label="Tipo">${esc(r.tipo || '—')}</td>
-          <td data-label="Modelo">${esc(r.modelo || '—')}</td>
-          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
-          <td data-label="Separador">${esc(r.separador || 'Aguardando')}</td>
-          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
-          <td data-label="Ação"><button class="link" type="button" data-open-from-kpi="${esc(r.reserva)}">Abrir</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="9" class="empty">Nenhuma reserva neste grupo.</td></tr>';
-
-      $('#kpiDetailFootLeft').textContent = total > 200
-        ? `Exibindo as primeiras 200 de ${total} reservas.`
-        : `${total} reserva${total === 1 ? '' : 's'} listada${total === 1 ? '' : 's'}.`;
-
+      renderKpiDetailRows();
       modal('kpiDetailModal', true);
     }
 
@@ -2594,9 +2621,12 @@
       const kit = t === 'KIT';
 
       $('#modelField').classList.toggle('hidden', t === 'PARAQUEDA');
+      const sepList = admin && S.user && !(S.options.separadores || []).includes(S.user)
+        ? [S.user, ...(S.options.separadores || [])]
+        : (S.options.separadores || []);
       $('#separatorInput').innerHTML = kit
         ? '<option value="GERAL">GERAL</option>'
-        : '<option value="">Selecione</option>' + (S.options.separadores || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        : '<option value="">Selecione</option>' + sepList.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
 
       if (kit) {
         $('#separatorInput').value = 'GERAL';
@@ -2616,6 +2646,7 @@
       $('#awaitingBanner').classList.toggle('hidden', !(admin && isAwaiting));
 
       $('#reopenBtn').classList.toggle('hidden', !(admin && (isFinal || isAwaiting)));
+      $('#assignSelfBtn').classList.toggle('hidden', !(admin && isPending && t === 'PARAQUEDA' && r.separador !== S.user));
       $('#assignBtn').classList.toggle('hidden', !(admin && isPending && t === 'PARAQUEDA'));
       $('#finishBtn').classList.toggle('hidden', readOnly);
 
@@ -3127,8 +3158,7 @@
       renderSeparatorPerformance(rows);
     }
 
-    function exportFilteredCsv() {
-      const rows = filteredMain();
+    function exportCsvRows(rows, filename) {
       if (!rows.length) {
         toast('Nenhuma reserva para exportar.', true);
         return;
@@ -3146,7 +3176,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `reservas_sap_${todayIso()}.csv`;
+      a.download = filename || `reservas_sap_${todayIso()}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -3225,6 +3255,16 @@
     });
 
     document.addEventListener('keydown', e => {
+      if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        const map = { reservas: '#search', minhas: '#mySearch', abertas: '#openSearch', historico: '#histSearch' };
+        const target = $(map[S.activePage]);
+        if (target && !$('#app').classList.contains('hidden')) {
+          e.preventDefault();
+          target.focus();
+          target.select();
+        }
+        return;
+      }
       if (e.key !== 'Escape') return;
       $$('.tip.open').forEach(t => t.classList.remove('open'));
       if (!$('#confirmModal').classList.contains('hidden')) modal('confirmModal', false);
@@ -3318,7 +3358,27 @@
       });
     });
 
-    $('#exportCsvBtn').addEventListener('click', exportFilteredCsv);
+    $('#exportCsvBtn').addEventListener('click', () => exportCsvRows(filteredMain(), `reservas_sap_${todayIso()}.csv`));
+    $('#quickAwaitBtn').addEventListener('click', () => {
+      $('#statusFilter').value = STATUS_AWAITING;
+      S.mainPage = 1;
+      renderReservations();
+    });
+    $('#kpiDetailSearch').addEventListener('input', debounce(renderKpiDetailRows, 150));
+    $('#kpiDetailExportBtn').addEventListener('click', () => exportCsvRows(currentKpiSubset, `detalhe_kpi_${todayIso()}.csv`));
+    $('#assignSelfBtn').addEventListener('click', async () => {
+      load(true, 'Atribuindo a você...');
+      try {
+        const d = await api('assign_reservation', { reserva: $('#editReserva').value, tipo: 'PARAQUEDA', separador: S.user });
+        modal('reservationModal', false);
+        toast(d.message);
+        await refresh();
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
 
     $('#mySearch').addEventListener('input', debounce(renderMine));
     $('#clearMy').addEventListener('click', () => { $('#mySearch').value = ''; renderMine(); });

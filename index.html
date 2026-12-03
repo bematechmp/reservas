@@ -1,0 +1,3516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b2342">
+  <title>Controle de Reservas SAP MM</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0b2342;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #64748b;
+      --line: #dbe4ef;
+      --r: 16px;
+      --shadow: 0 12px 30px #0f172a12;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .hidden { display: none !important; }
+    button, input, select, textarea { font: inherit; }
+
+    .wrap {
+      width: min(1400px, calc(100% - 28px));
+      margin: auto;
+    }
+
+    /* Login */
+    .login {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      background: linear-gradient(135deg, #07192f, #164c89);
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8vw;
+      color: #fff;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 74px);
+      line-height: 1.03;
+      margin: 0 0 24px;
+    }
+
+    .hero p {
+      font-size: 19px;
+      max-width: 620px;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+
+    .login-side {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 35px 80px #0005;
+    }
+
+    .login-card {
+      width: min(470px, 100%);
+      padding: 36px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .brand h2 { margin: 0; }
+    .brand small { color: var(--muted); }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin: 0 0 7px;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0 13px;
+      background: #fff;
+      outline: 0;
+      color: var(--text);
+    }
+
+    .input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #2563eb20;
+    }
+
+    .input:disabled {
+      background: #f8fafc;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    textarea.input {
+      height: 92px;
+      padding-top: 12px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity .15s, transform .05s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.success { background: var(--green); color: #fff; }
+    .btn.danger { background: var(--red); color: #fff; }
+    .btn.secondary { background: #e2e8f0; color: #1e293b; }
+    .btn.purple { background: var(--purple); color: #fff; }
+    .block { width: 100%; }
+
+    .error {
+      color: var(--red);
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+
+    /* Header & Nav */
+    header {
+      background: var(--navy);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 5px 20px #0003;
+    }
+
+    .top {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title { font-weight: 900; white-space: nowrap; }
+    .title span { color: #60a5fa; }
+
+    .nav {
+      display: flex;
+      gap: 4px;
+      margin-left: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #ffffff18;
+      color: #fff;
+    }
+
+    .nav-badge {
+      background: var(--amber);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .nav-badge.purple { background: var(--purple); }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user {
+      font-size: 12px;
+      text-align: right;
+      color: #cbd5e1;
+    }
+
+    .user strong { display: block; color: #fff; }
+
+    .head-btn {
+      border: 1px solid #ffffff30;
+      background: #ffffff10;
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync { background: var(--blue); border-color: transparent; }
+
+    /* Main Content */
+    main { padding: 25px 0 50px; }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .page-head h1 { margin: 0; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .kpis.kpis-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .kpi {
+      background: #fff;
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border-top: 4px solid var(--blue);
+      position: relative;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .kpi.clickable { cursor: pointer; }
+    .kpi.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px #0f172a1c;
+    }
+
+    .kpi.amber { border-color: var(--amber); }
+    .kpi.green { border-color: var(--green); }
+    .kpi.red { border-color: var(--red); }
+    .kpi.purple { border-color: var(--purple); }
+
+    .kpi small {
+      display: block;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 11px;
+      padding-right: 26px;
+      line-height: 1.3;
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 27px;
+      margin-top: 7px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .kpi-prog {
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .kpi-prog > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+      transition: width .3s ease;
+    }
+
+    .kpi.green .kpi-prog > span { background: var(--green); }
+    .kpi.purple .kpi-prog > span { background: var(--purple); }
+    .kpi.amber .kpi-prog > span { background: var(--amber); }
+
+    .active-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .xfilter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .xfilter-chip:hover { background: #dbeafe; }
+
+    .sla-bar-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .sla-bar-track {
+      flex: 1;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sla-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .kpi-hint {
+      display: block;
+      font-size: 11px;
+      color: var(--blue);
+      font-weight: 700;
+      margin-top: 6px;
+      opacity: .85;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr repeat(6, minmax(120px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* Barra de filtros Indicadores */
+    .filter-bar {
+      background: #fff;
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+    }
+
+    .period-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .period-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-right: 4px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .pill:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .ind-filters {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(115px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .ind-filters label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .03em;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .table-box {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 950px;
+    }
+
+    th {
+      background: #f8fafc;
+      padding: 12px;
+      text-align: left;
+      color: #475569;
+      font-size: 12px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--blue); }
+
+    td {
+      padding: 12px;
+      border-top: 1px solid #edf2f7;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: #f8fbff; }
+
+    .mono {
+      font-family: Consolas, ui-monospace, monospace;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pendente { background: #fef3c7; color: #92400e; }
+    .aguardando { background: #ede9fe; color: #5b21b6; }
+    .finalizado { background: #dcfce7; color: #166534; }
+    .assigned { background: #dbeafe; color: #1d4ed8; }
+    .waiting { background: #fee2e2; color: #991b1b; }
+    .general { background: #e2e8f0; color: #334155; }
+    .sla-ok { background: #e0f2fe; color: #0369a1; }
+    .sla-warn { background: #fef3c7; color: #b45309; }
+    .sla-late { background: #fee2e2; color: #b91c1c; }
+
+    .link {
+      border: 0;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .link:hover { background: #bfdbfe; }
+
+    .copy-btn {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+
+    .copy-btn:hover { background: #e2e8f0; color: var(--text); }
+
+    /* Pagination */
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pager-btns { display: flex; gap: 8px; align-items: center; }
+
+    /* Charts & Ranking */
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .chart {
+      background: #fff;
+      border-radius: var(--r);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-head h3 { margin: 0; font-size: 16px; }
+    .chart-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .chart-wrap { position: relative; flex: 1; min-height: 255px; }
+
+    .scroll-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      border: 0;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px #0f172a33;
+      transition: transform .15s, opacity .15s;
+    }
+
+    .scroll-top-btn:hover { transform: translateY(-2px); background: var(--blue); }
+
+    @media print {
+      body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #loginView, #app, .toast-area, .loader, .scroll-top-btn, .modal-actions, .ficha-close, .copy-btn { display: none !important; }
+      .modal { position: static !important; background: transparent !important; padding: 0 !important; display: block !important; }
+      .modal.hidden { display: none !important; }
+      .modal-card { width: 100% !important; max-height: none !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
+    }
+
+    .sla-pill-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .status-chip {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-chip:hover { border-color: var(--blue); background: #eff6ff; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Account */
+    .account {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 20px;
+    }
+
+    .account > div,
+    .account > form {
+      background: #fff;
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 25px;
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: #0f172a99;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: min(1000px, 100%);
+      max-height: 95vh;
+      overflow: auto;
+      border-radius: 20px;
+      box-shadow: 0 30px 80px #0005;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+
+    .modal-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .close {
+      border: 0;
+      background: #e2e8f0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .modal-body { padding: 20px; }
+
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .info-banner.awaiting {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .summary div {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 11px;
+    }
+
+    .summary small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .pick-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 16px 0 8px;
+    }
+
+    .pick-head h3 { margin: 0; }
+
+    .pick-progress {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue);
+      background: #eff6ff;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .pick-row.checked td {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .wide { grid-column: span 3; }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-option {
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .type-option:has(input:checked) {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #0f172a77;
+      z-index: 300;
+      display: grid;
+      place-items: center;
+    }
+
+    .loader div {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 28px;
+      font-weight: 800;
+    }
+
+    .toast-area {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 400;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 13px 17px;
+      border-radius: 11px;
+      background: #166534;
+      color: #fff;
+      max-width: 390px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+    }
+
+    .toast.err { background: #991b1b; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 35px;
+    }
+
+    /* Ficha Resumo & Ficha KPI */
+    .ficha-card { width: min(720px, 100%); }
+    .ficha-kpi-card { width: min(980px, 100%); }
+
+    .ficha-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .ficha-head-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .ficha-pill-white {
+      background: #fff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .ficha-pill-blue {
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .ficha-close {
+      border: 0;
+      background: #ffffff22;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ficha-close:hover { background: #ffffff38; }
+
+    .ficha-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ficha-top h3 { margin: 0; font-size: 20px; color: var(--navy); }
+    .ficha-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ficha-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .ficha-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .ficha-box small {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 4px;
+    }
+
+    .ficha-box b {
+      display: block;
+      font-size: 14px;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .ficha-obs {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .ficha-obs small {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .ficha-obs p { margin: 0; font-size: 13px; color: var(--text); line-height: 1.45; }
+
+    .ficha-foot {
+      border-top: 1px dashed var(--line);
+      padding-top: 12px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tooltips */
+    .tip { position: relative; display: inline-flex; align-items: center; }
+
+    .tip-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-grid;
+      place-items: center;
+      margin-left: 5px;
+      cursor: help;
+      padding: 0;
+    }
+
+    .tip-text {
+      position: absolute;
+      z-index: 500;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 290px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-transform: none;
+      letter-spacing: normal;
+      box-shadow: 0 12px 30px #0004;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: .15s;
+    }
+
+    .tip-text:after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      border: 6px solid transparent;
+      border-top-color: #0f172a;
+      transform: translateX(-50%);
+    }
+
+    .tip:hover .tip-text,
+    .tip:focus-within .tip-text,
+    .tip.open .tip-text { opacity: 1; visibility: visible; }
+
+    .btn.tip { display: inline-flex; }
+    .btn.tip .tip-text,
+    .head-btn.tip .tip-text { bottom: auto; top: calc(100% + 10px); }
+    .btn.tip .tip-text:after,
+    .head-btn.tip .tip-text:after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #0f172a; }
+    .tooltip-left .tip-text { left: auto; right: 0; transform: none; }
+    .tooltip-left .tip-text:after { left: auto; right: 14px; }
+    .label-row { display: flex; align-items: center; margin-bottom: 7px; }
+    .label-row label { margin: 0; }
+    .kpi .tip { position: absolute; right: 12px; top: 12px; }
+
+    @media (max-width: 1200px) {
+      .filters { grid-template-columns: 2fr repeat(3, 1fr); }
+      .ind-filters { grid-template-columns: repeat(4, 1fr); }
+      .kpis, .kpis.kpis-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 960px) {
+      .charts { grid-template-columns: 1fr; }
+      .account { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .login { grid-template-columns: 1fr; }
+      .hero { display: none; }
+      .login-side { min-height: 100vh; }
+      .wrap { width: calc(100% - 18px); }
+      .top { flex-wrap: wrap; padding: 9px 0; }
+      .nav { order: 3; width: 100%; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .nav button { font-size: 12px; padding: 8px 6px; justify-content: center; }
+      .user { display: none; }
+      .kpis, .kpis.kpis-5 { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search { grid-column: span 2; }
+      .ind-filters { grid-template-columns: 1fr 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .ficha-grid, .ficha-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .modal-body { padding: 14px; }
+      .table-box.mobile { border: 0; overflow: visible; }
+      .mobile table { min-width: 0; }
+      .mobile thead { display: none; }
+      .mobile table, .mobile tbody, .mobile tr, .mobile td { display: block; width: 100%; }
+      .mobile tr { border: 1px solid var(--line); border-radius: 13px; margin-bottom: 10px; padding: 10px; background: #fff; }
+      .mobile td { border: 0; padding: 5px; display: flex; justify-content: space-between; text-align: right; gap: 10px; }
+      .mobile td:before { content: attr(data-label); font-weight: 800; color: var(--muted); text-align: left; }
+      .tip-text { position: fixed; left: 12px !important; right: 12px !important; bottom: 20px !important; top: auto !important; transform: none !important; width: auto; max-width: none; }
+      .tip-text:after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader" class="loader hidden"><div id="loaderText">Processando...</div></div>
+  <div id="toasts" class="toast-area"></div>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="login">
+    <div class="hero">
+      <h1>Controle de<br>Reservas SAP MM</h1>
+      <p>Acompanhe reservas importadas da MB24, consulte materiais, atribua separadores e valide entregas com agilidade.</p>
+    </div>
+    <div class="login-side">
+      <form id="loginForm" class="card login-card">
+        <div class="brand">
+          <div class="logo">R</div>
+          <div>
+            <h2>Controle de Reservas</h2>
+            <small>Bematech • SAP MM</small>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="loginUser">Usuário</label>
+            <span class="tip"><button type="button" class="tip-icon" aria-label="Ajuda sobre usuário">?</button><span class="tip-text">Informe o usuário cadastrado e ativo na aba RESER_USERS.</span></span>
+          </div>
+          <input id="loginUser" class="input" required autocomplete="username">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="loginPass">Senha</label>
+            <span class="tip"><button type="button" class="tip-icon" aria-label="Ajuda sobre senha">?</button><span class="tip-text">Use a senha cadastrada na aba RESER_USERS. A senha pode ser alterada em Minha conta.</span></span>
+          </div>
+          <input id="loginPass" type="password" class="input" required autocomplete="current-password">
+        </div>
+        <button class="btn primary block tip" type="submit">Entrar<span class="tip-text">Valida o usuário e abre o sistema conforme a permissão ADMIN ou SEPARADOR.</span></button>
+        <div id="loginError" class="error"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <header>
+      <div class="wrap top">
+        <div class="title tip">RESERVAS <span>SAP MM</span><span class="tip-text">Controle operacional das reservas carregadas da transação SAP MB24.</span></div>
+        <nav class="nav" id="mainNav">
+          <button id="resNav" class="active tip" data-page="reservas" type="button">Reservas <span id="awaitBadge" class="nav-badge purple hidden">0</span><span class="tip-text">Exibe todas as reservas disponíveis no sistema.</span></button>
+          <button id="myNav" class="tip hidden" data-page="minhas" type="button">Minhas pendentes <span id="myBadge" class="nav-badge hidden">0</span><span class="tip-text">Exibe suas reservas PARAQUEDA pendentes de entrega.</span></button>
+          <button id="openNav" class="tip hidden" data-page="abertas" type="button">Reservas abertas<span class="tip-text">Mostra todas as reservas pendentes ou aguardando confirmação para acompanhamento da equipe.</span></button>
+          <button id="histNav" class="tip hidden" data-page="historico" type="button">Histórico<span class="tip-text">Mostra suas entregas enviadas e finalizadas.</span></button>
+          <button id="kpiNav" class="tip" data-page="indicadores" type="button">Indicadores<span class="tip-text">Apresenta KPIs, prazos e gráficos consolidados.</span></button>
+          <button id="accNav" class="tip" data-page="conta" type="button">Minha conta<span class="tip-text">Permite consultar a permissão, alterar senha e configurar prazos.</span></button>
+        </nav>
+        <div class="actions">
+          <div class="user"><strong id="topUser">-</strong><span id="topRole">-</span></div>
+          <button id="refreshBtn" class="head-btn tip tooltip-left hidden" type="button">↻ Atualizar<span class="tip-text">Recarrega a lista de reservas e atribuições mais recentes.</span></button>
+          <button id="syncBtn" class="head-btn sync tip tooltip-left hidden" type="button">↻ Atualizar dados<span class="tip-text">Lê novamente a aba RESER_DATA, cria reservas novas e atualiza dados da MB24 sem apagar informações operacionais.</span></button>
+          <button id="logoutBtn" class="head-btn tip tooltip-left" type="button">Sair<span class="tip-text">Encerra a sessão atual com segurança.</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <!-- ADMIN: RESERVAS -->
+        <section id="page-reservas" class="page">
+          <div class="page-head">
+            <div>
+              <h1>Reservas <span class="tip"><button class="tip-icon" type="button" aria-label="Ajuda sobre reservas">?</button><span class="tip-text">Lista geral das reservas carregadas da MB24 e dos controles salvos em RESER_ESTATUS.</span></span></h1>
+              <p>Consulta, atribuição, conferência e confirmação de entregas. Clique nos cartões para abrir o detalhamento.</p>
+            </div>
+            <small id="updatedAt"></small>
+          </div>
+          <div id="mainKpis" class="kpis"></div>
+          <div class="panel">
+            <div class="filters">
+              <div class="search">
+                <div class="label-row"><label for="search">Buscar</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Pesquisa reserva, tipo, modelo, material, descrição, solicitante SAP, separador, recebedor e observação.</span></span></div>
+                <input id="search" class="input" placeholder="Reserva, modelo, material, solicitante...">
+              </div>
+              <div>
+                <div class="label-row"><label for="resDateStart">Data início</label></div>
+                <input id="resDateStart" type="date" class="input">
+              </div>
+              <div>
+                <div class="label-row"><label for="resDateEnd">Data fim</label></div>
+                <input id="resDateEnd" type="date" class="input">
+              </div>
+              <div>
+                <div class="label-row"><label for="statusFilter">Status</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">PENDENTE está aberta, AGUARDANDO CONFIRMAÇÃO aguarda validação do ADMIN e FINALIZADO já foi confirmada.</span></span></div>
+                <select id="statusFilter" class="input"><option value="">Todos</option></select>
+              </div>
+              <div>
+                <div class="label-row"><label for="typeFilter">Tipo</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">KIT usa o separador GERAL. PARAQUEDA pode ser atribuída a um separador ativo.</span></span></div>
+                <select id="typeFilter" class="input"><option value="">Todos</option><option>KIT</option><option>PARAQUEDA</option></select>
+              </div>
+              <div>
+                <div class="label-row"><label for="separatorFilter">Separador</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Filtra pelo responsável salvo na coluna SEPARADOR.</span></span></div>
+                <select id="separatorFilter" class="input"><option value="">Todos</option></select>
+              </div>
+              <div>
+                <div class="label-row"><label for="loadFilter">Carga MB24</label></div>
+                <select id="loadFilter" class="input">
+                  <option value="">Todas</option>
+                  <option value="atual">Carga atual</option>
+                  <option value="historico">Histórico</option>
+                </select>
+              </div>
+              <button id="clearFilters" class="btn secondary tip" type="button">Limpar<span class="tip-text">Remove todos os filtros da lista.</span></button>
+            </div>
+
+            <div class="toolbar-row">
+              <div id="resultCount" class="count"></div>
+              <div class="toolbar-actions">
+                <button id="exportCsvBtn" class="btn secondary" type="button">Exportar CSV</button>
+              </div>
+            </div>
+
+            <div class="table-box mobile">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="reserva">Reserva ↕</th>
+                    <th class="sortable" data-sort="dataSolicitada">Data ↕</th>
+                    <th>Tipo</th>
+                    <th>Modelo</th>
+                    <th>Mov.</th>
+                    <th>Itens</th>
+                    <th>Solicitante SAP</th>
+                    <th>Atribuição</th>
+                    <th class="sortable" data-sort="status">Status ↕</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="reservationRows"></tbody>
+              </table>
+            </div>
+            <div id="mainPager" class="pager"></div>
+          </div>
+        </section>
+
+        <!-- SEPARADOR: MINHAS PENDENTES -->
+        <section id="page-minhas" class="page hidden">
+          <div class="page-head">
+            <div>
+              <h1>Minhas reservas pendentes <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Mostra apenas as reservas PARAQUEDA pendentes atribuídas a você.</span></span></h1>
+              <p>Reservas aguardando sua separação e envio para confirmação.</p>
+            </div>
+          </div>
+          <div id="myKpis" class="kpis" style="grid-template-columns:repeat(4,1fr)"></div>
+          <div class="panel">
+            <div class="filters" style="grid-template-columns:2fr auto">
+              <div class="search">
+                <label for="mySearch">Buscar</label>
+                <input id="mySearch" class="input" placeholder="Reserva, material ou solicitante...">
+              </div>
+              <button id="clearMy" class="btn secondary tip" type="button">Limpar<span class="tip-text">Remove o filtro de busca.</span></button>
+            </div>
+            <div class="toolbar-row"><div id="myCount" class="count"></div></div>
+            <div class="table-box mobile">
+              <table>
+                <thead>
+                  <tr><th>Reserva</th><th>Data</th><th>Espera</th><th>Mov.</th><th>Itens</th><th>Solicitante SAP</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="myRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEPARADOR: RESERVAS ABERTAS DA EQUIPE -->
+        <section id="page-abertas" class="page hidden">
+          <div class="page-head">
+            <div>
+              <h1>Reservas abertas <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Todas as reservas em aberto no setor. Use para acompanhar a fila e avisar colegas caso tenham uma reserva atribuída.</span></span></h1>
+              <p>Visão compartilhada das reservas em aberto do setor (somente leitura para reservas de outros colegas).</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="filters" style="grid-template-columns:2fr 1fr 1fr auto">
+              <div class="search">
+                <label for="openSearch">Buscar</label>
+                <input id="openSearch" class="input" placeholder="Reserva, separador, material ou solicitante...">
+              </div>
+              <div>
+                <label for="openTypeFilter">Tipo</label>
+                <select id="openTypeFilter" class="input"><option value="">Todos</option><option>KIT</option><option>PARAQUEDA</option></select>
+              </div>
+              <div>
+                <label for="openSepFilter">Separador</label>
+                <select id="openSepFilter" class="input"><option value="">Todos</option></select>
+              </div>
+              <button id="clearOpen" class="btn secondary" type="button">Limpar</button>
+            </div>
+            <div class="toolbar-row"><div id="openCount" class="count"></div></div>
+            <div class="table-box mobile">
+              <table>
+                <thead>
+                  <tr><th>Reserva</th><th>Data</th><th>Espera</th><th>Tipo</th><th>Modelo</th><th>Itens</th><th>Solicitante SAP</th><th>Atribuição</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="openRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEPARADOR: HISTORICO -->
+        <section id="page-historico" class="page hidden">
+          <div class="page-head">
+            <div>
+              <h1>Histórico de entregas <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Mostra suas reservas enviadas para confirmação e as já finalizadas pelo administrador.</span></span></h1>
+              <p>Reservas enviadas para conferência e entregas confirmadas.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="filters" style="grid-template-columns:2fr 1fr auto">
+              <div class="search">
+                <label for="histSearch">Buscar</label>
+                <input id="histSearch" class="input" placeholder="Reserva, recebedor, material ou solicitante...">
+              </div>
+              <div>
+                <label for="histStatusFilter">Status</label>
+                <select id="histStatusFilter" class="input">
+                  <option value="">Todos</option>
+                  <option value="AGUARDANDO CONFIRMAÇÃO">AGUARDANDO CONFIRMAÇÃO</option>
+                  <option value="FINALIZADO">FINALIZADO</option>
+                </select>
+              </div>
+              <button id="clearHist" class="btn secondary" type="button">Limpar</button>
+            </div>
+            <div class="toolbar-row"><div id="histCount" class="count"></div></div>
+            <div class="table-box mobile">
+              <table>
+                <thead>
+                  <tr><th>Reserva</th><th>Solicitada</th><th>Entregue</th><th>Mov.</th><th>Itens</th><th>Solicitante SAP</th><th>Recebedor</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="histRows"></tbody>
+              </table>
+            </div>
+            <div id="histPager" class="pager"></div>
+          </div>
+        </section>
+
+        <!-- ADMIN: INDICADORES -->
+        <section id="page-indicadores" class="page hidden">
+          <div class="page-head">
+            <div>
+              <h1>Indicadores <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Os indicadores, gráficos e tabela de desempenho são recalculados conforme os filtros abaixo. Clique nos KPIs ou nas barras para ver os detalhes.</span></span></h1>
+              <p>Visão gerencial interativa de produtividade, prazos (SLA) e atendimento.</p>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="period-pills">
+              <span class="period-label">Período rápido:</span>
+              <button class="pill" type="button" data-period="today">Hoje</button>
+              <button class="pill" type="button" data-period="7">Últimos 7 dias</button>
+              <button class="pill" type="button" data-period="month">Este mês</button>
+              <button class="pill active" type="button" data-period="all">Todo o histórico</button>
+            </div>
+            <div class="ind-filters">
+              <div>
+                <label for="kpiStart">Data início</label>
+                <input id="kpiStart" type="date" class="input">
+              </div>
+              <div>
+                <label for="kpiEnd">Data fim</label>
+                <input id="kpiEnd" type="date" class="input">
+              </div>
+              <div>
+                <label for="kpiType">Tipo</label>
+                <select id="kpiType" class="input"><option value="">Todos</option><option>KIT</option><option>PARAQUEDA</option></select>
+              </div>
+              <div>
+                <label for="kpiSep">Separador</label>
+                <select id="kpiSep" class="input"><option value="">Todos</option></select>
+              </div>
+              <div>
+                <label for="kpiModel">Modelo</label>
+                <select id="kpiModel" class="input"><option value="">Todos</option></select>
+              </div>
+              <div>
+                <label for="kpiReq">Solicitante SAP</label>
+                <select id="kpiReq" class="input"><option value="">Todos</option></select>
+              </div>
+              <div>
+                <label for="kpiStatus">Status</label>
+                <select id="kpiStatus" class="input"><option value="">Todos</option></select>
+              </div>
+              <button id="clearKpiFilters" class="btn secondary" type="button">Limpar</button>
+            </div>
+          </div>
+
+          <div id="activeKpiChips" class="active-chips hidden"></div>
+          <div id="indicatorKpis" class="kpis kpis-5"></div>
+
+          <div class="charts">
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Tipo de reserva (KIT vs PARAQUEDA)</h3>
+                <span class="chart-sub">Clique na fatia para filtrar</span>
+              </div>
+              <div class="chart-wrap"><canvas id="typeDonutChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Cumprimento de prazo (SLA)</h3>
+                <span class="chart-sub">Clique na fatia para detalhar</span>
+              </div>
+              <div class="chart-wrap"><canvas id="slaChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Distribuição por status</h3>
+                <span class="chart-sub">Clique na barra para filtrar</span>
+              </div>
+              <div id="statusChips" class="sla-pill-bar"></div>
+              <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Tendência diária (Solicitadas vs. Finalizadas)</h3>
+                <span class="chart-sub">Últimas datas do período</span>
+              </div>
+              <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Carga por separador</h3>
+                <span class="chart-sub">Clique no separador para filtrar</span>
+              </div>
+              <div class="chart-wrap"><canvas id="separatorChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Top recebedores</h3>
+                <span class="chart-sub">Áreas / pessoas que mais recebem</span>
+              </div>
+              <div class="chart-wrap"><canvas id="receiverChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Top solicitantes SAP</h3>
+                <span class="chart-sub">Clique para filtrar</span>
+              </div>
+              <div class="chart-wrap"><canvas id="requesterChart"></canvas></div>
+            </div>
+            <div class="chart">
+              <div class="chart-head">
+                <h3>Top modelos (KIT)</h3>
+                <span class="chart-sub">Clique para filtrar</span>
+              </div>
+              <div class="chart-wrap"><canvas id="modelChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Tabela Desempenho por Separador -->
+          <div class="panel">
+            <div class="page-head" style="margin-bottom:12px">
+              <div>
+                <h3 style="margin:0">Desempenho por separador</h3>
+                <p style="margin:3px 0 0;font-size:13px">Clique em qualquer linha para abrir a ficha detalhada das reservas do separador.</p>
+              </div>
+            </div>
+            <div class="table-box mobile">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Separador</th>
+                    <th>Total</th>
+                    <th>Pendentes</th>
+                    <th>Aguardando</th>
+                    <th>Finalizadas</th>
+                    <th>Atrasadas</th>
+                    <th>Tempo médio</th>
+                    <th>% No prazo (SLA)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="sepPerfRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MINHA CONTA -->
+        <section id="page-conta" class="page hidden">
+          <div class="page-head">
+            <div>
+              <h1>Minha conta</h1>
+              <p>Consulte seu acesso, prazos de separação e altere sua senha.</p>
+            </div>
+          </div>
+          <div class="account">
+            <div style="display:grid;gap:20px;align-content:start">
+              <div>
+                <h2 id="accountUser">-</h2>
+                <p>Permissão: <b id="accountRole">-</b></p>
+              </div>
+              <form id="slaForm" class="hidden" style="border-top:1px solid var(--line);padding-top:18px">
+                <h3 style="margin:0 0 12px">Prazos de separação (SLA) <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Define o prazo máximo em dias para separar reservas KIT e PARAQUEDA antes de ficarem em atraso.</span></span></h3>
+                <div class="form-grid" style="grid-template-columns:1fr 1fr">
+                  <div>
+                    <label for="slaKitInput">Prazo KIT (dias)</label>
+                    <input id="slaKitInput" type="number" min="1" max="90" class="input" required>
+                  </div>
+                  <div>
+                    <label for="slaParaInput">Prazo PARAQUEDA (dias)</label>
+                    <input id="slaParaInput" type="number" min="1" max="90" class="input" required>
+                  </div>
+                </div>
+                <button class="btn primary" type="submit" style="margin-top:14px">Salvar prazos</button>
+              </form>
+            </div>
+            <form id="passwordForm">
+              <h2>Alterar senha <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">A nova senha deve conter pelo menos 6 caracteres. Após a alteração, será necessário entrar novamente.</span></span></h2>
+              <div class="field"><label for="currentPass">Senha atual</label><input id="currentPass" type="password" class="input" required></div>
+              <div class="field"><label for="newPass">Nova senha</label><input id="newPass" type="password" class="input" minlength="6" required></div>
+              <div class="field"><label for="confirmPass">Confirmar nova senha</label><input id="confirmPass" type="password" class="input" minlength="6" required></div>
+              <button class="btn primary tip" type="submit">Alterar senha<span class="tip-text">Atualiza somente a senha do usuário conectado.</span></button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DETALHES DA RESERVA (FORMULARIO) -->
+  <div id="reservationModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Reserva</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn secondary" id="openFichaFromFormBtn" type="button" style="padding:8px 12px;font-size:12px">Ver ficha</button>
+          <button class="close tip" id="closeResModal" type="button" aria-label="Fechar">×<span class="tip-text">Fecha esta janela sem salvar alterações.</span></button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="readonlyBanner" class="info-banner hidden">Modo visualização: você pode consultar os materiais e o responsável, mas não pode alterar esta reserva.</div>
+        <div id="awaitingBanner" class="info-banner awaiting hidden">O separador já registrou esta entrega. Confira os dados abaixo e clique em "Confirmar finalização" para concluir ou "Reabrir reserva" para devolver ao separador.</div>
+        <div id="summary" class="summary"></div>
+        <div class="pick-head">
+          <h3>Materiais da reserva <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Itens únicos encontrados na carga atual da aba RESER_DATA. Marque os itens conferidos durante a separação.</span></span></h3>
+          <span id="pickProgress" class="pick-progress hidden">0 / 0 conferidos</span>
+        </div>
+        <div class="table-box">
+          <table>
+            <thead><tr><th style="width:42px">✔</th><th>Item</th><th>Material</th><th>Descrição</th><th>Quantidade</th><th>UM</th></tr></thead>
+            <tbody id="itemRows"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:20px">Controle da entrega</h3>
+        <form id="finishForm">
+          <input id="editReserva" type="hidden">
+          <div class="form-grid">
+            <div class="wide">
+              <div class="label-row"><label>Tipo da reserva *</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">KIT será salvo com SEPARADOR = GERAL. PARAQUEDA deve ser atribuída a um separador ativo.</span></span></div>
+              <div class="radio-group">
+                <label class="type-option"><input type="radio" name="tipo" value="KIT"> KIT</label>
+                <label class="type-option"><input type="radio" name="tipo" value="PARAQUEDA"> PARAQUEDA</label>
+              </div>
+            </div>
+            <div id="modelField">
+              <div class="label-row"><label for="modelInput">Modelo *</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Obrigatório para KIT. Selecione um modelo existente ou digite um novo.</span></span></div>
+              <input id="modelInput" class="input" list="modelList" placeholder="Digite ou selecione o modelo">
+              <datalist id="modelList"></datalist>
+            </div>
+            <div>
+              <div class="label-row"><label for="deliveryDate">Data de entrega *</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Obrigatória para entrega e não pode ser anterior à data solicitada.</span></span></div>
+              <input id="deliveryDate" type="date" class="input">
+            </div>
+            <div>
+              <div class="label-row"><label for="separatorInput">Separador *</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Para KIT será GERAL. Para PARAQUEDA são exibidos usuários ativos com permissão SEPARADOR.</span></span></div>
+              <select id="separatorInput" class="input"><option value="">Selecione</option></select>
+            </div>
+            <div>
+              <div class="label-row"><label for="receiverInput">Recebedor *</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Informe o nome da pessoa que recebeu a reserva.</span></span></div>
+              <input id="receiverInput" class="input" placeholder="Quem recebeu">
+            </div>
+            <div class="wide">
+              <div class="label-row"><label for="noteInput">Observação</label><span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Campo opcional para registrar pendências, divergências ou informações da entrega.</span></span></div>
+              <textarea id="noteInput" class="input" placeholder="Observação opcional"></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="reopenBtn" type="button" class="btn danger tip hidden">Reabrir reserva<span class="tip-text">Exclusivo para ADMIN. Retorna o status para PENDENTE e remove a entrega.</span></button>
+            <button id="assignBtn" type="button" class="btn purple tip hidden">Atribuir reserva<span class="tip-text">Exclusivo para ADMIN. Atribui uma PARAQUEDA ao separador selecionado sem finalizar.</span></button>
+            <button id="cancelResModal" type="button" class="btn secondary tip">Fechar<span class="tip-text">Fecha sem salvar.</span></button>
+            <button id="finishBtn" class="btn success tip" type="submit">Finalizar reserva<span class="tip-text">Registra a entrega no sistema.</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FICHA RESUMO -->
+  <div id="summaryModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card ficha-card">
+      <div class="ficha-head">
+        <div class="ficha-head-title">
+          <span>Ficha Resumo da Reserva</span>
+          <span id="fichaNumPill" class="ficha-pill-white">-</span>
+          <span id="fichaTypePill" class="ficha-pill-blue">-</span>
+        </div>
+        <button class="ficha-close" id="closeSummaryModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="ficha-top">
+          <div>
+            <h3 id="fichaMainTitle">-</h3>
+            <p id="fichaSubTitle" class="ficha-sub">-</p>
+          </div>
+          <span id="fichaStatusBadge" class="badge">-</span>
+        </div>
+        <div id="fichaGrid" class="ficha-grid"></div>
+        <div class="ficha-obs">
+          <small>Observações</small>
+          <p id="fichaObsText">Sem observações registradas.</p>
+        </div>
+        <div id="fichaItemsWrap" class="hidden">
+          <h4 style="margin:0 0 8px;font-size:13px;color:var(--navy)">Materiais da reserva</h4>
+          <div class="table-box">
+            <table style="min-width:520px">
+              <thead><tr><th>Item</th><th>Material</th><th>Descrição</th><th>Qtd.</th><th>UM</th></tr></thead>
+              <tbody id="fichaItemRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="ficha-foot">
+          <span id="fichaFootLeft">-</span>
+          <span id="fichaFootRight">-</span>
+        </div>
+        <div class="modal-actions" style="margin-top:14px;padding-top:14px">
+          <button id="fichaPrintBtn" type="button" class="btn secondary">Imprimir / PDF</button>
+          <button id="fichaReopenBtn" type="button" class="btn danger hidden">Reabrir reserva</button>
+          <button id="fichaBackEditBtn" type="button" class="btn primary hidden">Ir para ação</button>
+          <button id="doneSummaryModal" type="button" class="btn secondary">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FICHA DE DETALHE DO KPI -->
+  <div id="kpiDetailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card ficha-kpi-card">
+      <div class="ficha-head">
+        <div class="ficha-head-title">
+          <span id="kpiDetailTitle">Detalhamento do Indicador</span>
+          <span id="kpiDetailPill" class="ficha-pill-white">0</span>
+        </div>
+        <button class="ficha-close" id="closeKpiDetailModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="kpiDetailSub" class="ficha-sub" style="margin:0 0 14px">-</p>
+        <div id="kpiDetailSummary" class="ficha-grid cols-4"></div>
+        <div class="table-box mobile" style="max-height:420px;overflow:auto">
+          <table style="min-width:780px">
+            <thead>
+              <tr>
+                <th>Reserva</th>
+                <th>Solicitada</th>
+                <th>Entrega / Espera</th>
+                <th>Tipo</th>
+                <th>Modelo</th>
+                <th>Itens</th>
+                <th>Separador</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="kpiDetailRows"></tbody>
+          </table>
+        </div>
+        <div id="kpiDetailNote" class="ficha-foot">
+          <span id="kpiDetailFootLeft">-</span>
+          <span>Clique em uma reserva para abrir a Ficha Resumo ou editar</span>
+        </div>
+        <div class="modal-actions" style="margin-top:14px;padding-top:14px">
+          <button id="doneKpiDetailModal" type="button" class="btn secondary">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACAO -->
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px">
+      <div class="modal-head">
+        <h2>Confirmar ação</h2>
+        <button class="close" id="closeConfirmModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0 0 18px;line-height:1.5"></p>
+        <div class="modal-actions" style="margin-top:0">
+          <button id="confirmCancelBtn" class="btn secondary" type="button">Cancelar</button>
+          <button id="confirmOkBtn" class="btn danger" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SYNC -->
+  <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:560px">
+      <div class="modal-head">
+        <h2>Atualização concluída</h2>
+        <button class="close" id="closeSyncModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="syncSummary" class="summary" style="grid-template-columns:repeat(2,1fr)"></div>
+        <div class="modal-actions">
+          <button id="doneSyncModal" class="btn primary" type="button">Concluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="scrollTopBtn" class="scroll-top-btn hidden" type="button" aria-label="Voltar ao topo">↑ Topo</button>
+
+  <script>
+    'use strict';
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwMGrAfjcNgHs0JAA_VfpZG-qtC5hhtrWwwZ5q65OQqlHTQHpP9VyjnwHMw3K_r6ozT/exec';
+    const KEY = 'reservas_sap_session_v4';
+    const STATUS_AWAITING = 'AGUARDANDO CONFIRMAÇÃO';
+    const PAGE_SIZE = 50;
+    const AUTO_REFRESH_MS = 90000;
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+
+    const S = {
+      token: '',
+      user: '',
+      role: '',
+      rows: [],
+      mine: [],
+      options: {},
+      sla: { KIT: 2, PARAQUEDA: 2 },
+      kpis: {},
+      mineKpis: {},
+      charts: {},
+      selected: null,
+      activePage: 'reservas',
+      mainPage: 1,
+      histPage: 1,
+      sortBy: 'default',
+      sortDir: 'asc',
+      pickedItems: {},
+      autoTimer: null,
+      confirmHandler: null
+    };
+
+    /* ================= UTILITARIOS & API ================= */
+    async function api(action, payload = {}) {
+      const body = { action, ...payload };
+      if (S.token) body.token = S.token;
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+      const raw = await r.text();
+      let d;
+      try {
+        d = JSON.parse(raw);
+      } catch (_) {
+        throw new Error('Resposta inválida do servidor. Tente novamente em instantes.');
+      }
+      if (d.status !== 'ok') {
+        if (['SESSION_EXPIRED', 'SESSION_REQUIRED'].includes(d.code)) logoutLocal();
+        throw new Error(d.message || 'Erro no servidor.');
+      }
+      return d;
+    }
+
+    function load(on, text = 'Processando...') {
+      $('#loaderText').textContent = text;
+      $('#loader').classList.toggle('hidden', !on);
+    }
+
+    function toast(msg, isErr = false) {
+      const x = document.createElement('div');
+      x.className = 'toast' + (isErr ? ' err' : '');
+      x.textContent = msg;
+      $('#toasts').append(x);
+      setTimeout(() => x.remove(), 4500);
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function fmtDate(v) {
+      if (!v) return '—';
+      const a = String(v).slice(0, 10).split('-');
+      return a.length === 3 ? `${a[2]}/${a[1]}/${a[0]}` : v;
+    }
+
+    function num(v, d = 0) {
+      return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d }).format(+v || 0);
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function monthStartIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+    }
+
+    function daysDiff(startYmd, endYmd) {
+      if (!startYmd || !endYmd) return null;
+      const a = String(startYmd).slice(0, 10).split('-').map(Number);
+      const b = String(endYmd).slice(0, 10).split('-').map(Number);
+      if (a.length !== 3 || b.length !== 3) return null;
+      return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+    }
+
+    function slaLimit(r) {
+      return r && r.tipo === 'KIT' ? (Number(S.sla?.KIT) || 2) : (Number(S.sla?.PARAQUEDA) || 2);
+    }
+
+    function isOverduePending(r) {
+      if (!r || r.status !== 'PENDENTE' || !r.dataSolicitada) return false;
+      const d = daysDiff(r.dataSolicitada, todayIso());
+      return d != null && d > slaLimit(r);
+    }
+
+    function statusClass(status) {
+      if (status === 'FINALIZADO') return 'finalizado';
+      if (status === STATUS_AWAITING) return 'aguardando';
+      return 'pendente';
+    }
+
+    function slaBadge(r) {
+      if (r.status === 'FINALIZADO') {
+        const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+        if (d == null || d < 0) return '<span class="badge finalizado">OK</span>';
+        const lim = slaLimit(r);
+        return d <= lim
+          ? `<span class="badge finalizado">${d === 0 ? 'Mesmo dia' : d + 'd'} (No prazo)</span>`
+          : `<span class="badge sla-warn">${d}d (Fora prazo)</span>`;
+      }
+      if (r.status === STATUS_AWAITING) return '<span class="badge aguardando">Aguardando</span>';
+      const d = daysDiff(r.dataSolicitada, todayIso());
+      if (d == null) return '—';
+      const lim = slaLimit(r);
+      if (d <= 0) return `<span class="badge sla-ok">Hoje (0/${lim}d)</span>`;
+      if (d < lim) return `<span class="badge sla-ok">${d}d / ${lim}d</span>`;
+      if (d === lim) return `<span class="badge sla-warn">${d}d / ${lim}d</span>`;
+      return `<span class="badge sla-late">${d}d (Atrasada)</span>`;
+    }
+
+    function copyText(val) {
+      const s = String(val || '');
+      if (!s) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(s).then(() => toast('Copiado: ' + s)).catch(() => fallbackCopy(s));
+      } else {
+        fallbackCopy(s);
+      }
+    }
+
+    function fallbackCopy(s) {
+      const ta = document.createElement('textarea');
+      ta.value = s;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Copiado: ' + s);
+      } catch (_) {
+        toast('Não foi possível copiar.', true);
+      }
+      ta.remove();
+    }
+
+    function modal(id, on = true) {
+      $('#' + id).classList.toggle('hidden', !on);
+    }
+
+    function askConfirm(message, onConfirm) {
+      $('#confirmMessage').textContent = message;
+      S.confirmHandler = onConfirm;
+      modal('confirmModal', true);
+    }
+
+    function debounce(fn, ms = 220) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function saveSession() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ token: S.token, user: S.user, role: S.role }));
+      } catch (_) {}
+    }
+
+    function restoreSession() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+        Object.assign(S, saved);
+      } catch (_) {}
+    }
+
+    function stopAutoRefresh() {
+      if (S.autoTimer) {
+        clearInterval(S.autoTimer);
+        S.autoTimer = null;
+      }
+    }
+
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      S.autoTimer = setInterval(() => {
+        if (S.token && document.visibilityState === 'visible') {
+          api('read').then(applyData).catch(() => {});
+        }
+      }, AUTO_REFRESH_MS);
+    }
+
+    function logoutLocal() {
+      stopAutoRefresh();
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      S.token = '';
+      S.user = '';
+      S.role = '';
+      S.rows = [];
+      S.mine = [];
+      $('#loginPass').value = '';
+      $('#currentPass').value = '';
+      $('#newPass').value = '';
+      $('#confirmPass').value = '';
+      $('#loginError').textContent = '';
+      $('#app').classList.add('hidden');
+      $('#loginView').classList.remove('hidden');
+    }
+
+    /* ================= NAVEGACAO & SESSAO ================= */
+    function switchPage(page) {
+      S.activePage = page;
+      $$('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === page));
+      $$('.page').forEach(x => x.classList.add('hidden'));
+      const target = $('#page-' + page);
+      if (target) target.classList.remove('hidden');
+      if (page === 'indicadores') setTimeout(renderIndicators, 40);
+    }
+
+    function configureRoleUI() {
+      const isSep = S.role === 'SEPARADOR';
+      $('#resNav').classList.toggle('hidden', isSep);
+      $('#kpiNav').classList.toggle('hidden', isSep);
+      $('#syncBtn').classList.toggle('hidden', isSep);
+
+      $('#myNav').classList.toggle('hidden', !isSep);
+      $('#openNav').classList.toggle('hidden', !isSep);
+      $('#histNav').classList.toggle('hidden', !isSep);
+      $('#refreshBtn').classList.toggle('hidden', !isSep);
+      $('#slaForm').classList.toggle('hidden', isSep);
+
+      const defaultPage = isSep ? 'minhas' : 'reservas';
+      const currentBtn = $(`.nav button[data-page="${S.activePage}"]`);
+      if (!currentBtn || currentBtn.classList.contains('hidden')) {
+        switchPage(defaultPage);
+      } else {
+        switchPage(S.activePage);
+      }
+    }
+
+    async function enter() {
+      load(true, 'Carregando reservas...');
+      try {
+        applyData(await api('read'));
+        $('#loginView').classList.add('hidden');
+        $('#app').classList.remove('hidden');
+        $('#topUser').textContent = S.user;
+        $('#topRole').textContent = S.role;
+        $('#accountUser').textContent = S.user;
+        $('#accountRole').textContent = S.role;
+        configureRoleUI();
+        startAutoRefresh();
+      } catch (x) {
+        logoutLocal();
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    }
+
+    async function refresh() {
+      applyData(await api('read'));
+    }
+
+    function applyData(d) {
+      S.user = d.user || S.user;
+      S.role = d.role || S.role;
+      S.rows = d.reservations || [];
+      S.mine = d.minhasReservas || [];
+      S.sla = d.sla || S.sla || { KIT: 2, PARAQUEDA: 2 };
+      $('#slaKitInput').value = S.sla.KIT;
+      $('#slaParaInput').value = S.sla.PARAQUEDA;
+      S.options = d.options || {};
+      S.kpis = d.kpis || {};
+      S.mineKpis = d.minhasReservasKpis || {};
+      saveSession();
+      fillOptions();
+      updateBadges();
+      renderReservations();
+      renderMine();
+      renderOpen();
+      renderHistory();
+      if (S.activePage === 'indicadores') renderIndicators();
+      $('#updatedAt').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR');
+    }
+
+    function updateBadges() {
+      const pendingCount = S.mine.filter(r => r.status === 'PENDENTE').length;
+      const myBadge = $('#myBadge');
+      myBadge.textContent = pendingCount;
+      myBadge.classList.toggle('hidden', pendingCount === 0);
+
+      const awaitingCount = S.rows.filter(r => r.status === STATUS_AWAITING).length;
+      const awaitBadge = $('#awaitBadge');
+      awaitBadge.textContent = awaitingCount;
+      awaitBadge.classList.toggle('hidden', awaitingCount === 0);
+    }
+
+    function opt(sel, vals, first = 'Todos') {
+      const old = sel.value;
+      sel.innerHTML = `<option value="">${first}</option>` + (vals || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      sel.value = old;
+    }
+
+    function fillOptions() {
+      const statuses = S.options.status && S.options.status.length ? S.options.status : ['PENDENTE', STATUS_AWAITING, 'FINALIZADO'];
+      opt($('#statusFilter'), statuses);
+      opt($('#separatorFilter'), S.options.separadores);
+      opt($('#openSepFilter'), ['GERAL', ...(S.options.separadores || [])]);
+      opt($('#separatorInput'), S.options.separadores, 'Selecione');
+      $('#modelList').innerHTML = (S.options.modelos || []).map(v => `<option value="${esc(v)}">`).join('');
+
+      opt($('#kpiSep'), ['GERAL', ...(S.options.separadores || [])]);
+      opt($('#kpiModel'), S.options.modelos);
+      opt($('#kpiReq'), S.options.solicitantesSap);
+      opt($('#kpiStatus'), statuses);
+    }
+
+    /* ================= KPIS & DRILL-DOWN ================= */
+    const help = {
+      total: 'Quantidade de reservas únicas disponíveis no filtro atual.',
+      pending: 'Reservas com status PENDENTE.',
+      awaiting: 'Entregas enviadas pelo separador aguardando confirmação do administrador.',
+      finished: 'Reservas confirmadas com status FINALIZADO.',
+      rate: 'Reservas finalizadas divididas pelo total.',
+      items: 'Soma dos itens das reservas finalizadas.',
+      average: 'Quantidade total de itens dividida pelo total de reservas.',
+      lead: 'Média de dias entre a data solicitada e a data de entrega.',
+      sameday: 'Percentual de reservas entregues no mesmo dia da solicitação.',
+      overdue: 'Reservas pendentes que ultrapassaram o prazo configurado para KIT ou PARAQUEDA.'
+    };
+
+    function card(label, value, cls, tip, kpiKey = '', source = '', sub = '', pctBar = null) {
+      const clickAttr = kpiKey ? ` data-kpi="${kpiKey}" data-source="${source}"` : '';
+      const clickCls = kpiKey ? ' clickable' : '';
+      const subHtml = sub ? `<span class="kpi-sub">${esc(sub)}</span>` : '';
+      const barHtml = pctBar != null ? `<div class="kpi-prog"><span style="width:${Math.max(0, Math.min(100, pctBar)).toFixed(1)}%"></span></div>` : '';
+      const hint = kpiKey ? '<span class="kpi-hint">Ver detalhes →</span>' : '';
+      return `<div class="kpi ${cls || ''}${clickCls}"${clickAttr}><span class="tip"><button class="tip-icon" type="button" aria-label="Ajuda">?</button><span class="tip-text">${tip}</span></span><small>${label}</small><b>${value}</b>${subHtml}${barHtml}${hint}</div>`;
+    }
+
+    function computeKpis(rows) {
+      const total = rows.length;
+      const pendentes = rows.filter(r => r.status === 'PENDENTE').length;
+      const aguardando = rows.filter(r => r.status === STATUS_AWAITING).length;
+      const fin = rows.filter(r => r.status === 'FINALIZADO');
+      let totalItems = 0, finItems = 0, leadSum = 0, leadCount = 0, sameDay = 0, overdue = 0;
+
+      rows.forEach(r => {
+        const q = Number(r.qtdItensSeparados) || 0;
+        totalItems += q;
+        if (r.status === 'FINALIZADO') {
+          finItems += q;
+          const diff = daysDiff(r.dataSolicitada, r.dataEntrega);
+          if (diff != null && diff >= 0) {
+            leadSum += diff;
+            leadCount++;
+            if (diff === 0) sameDay++;
+          }
+        } else if (isOverduePending(r)) {
+          overdue++;
+        }
+      });
+
+      return {
+        totalReservas: total,
+        pendentes: pendentes,
+        aguardandoConfirmacao: aguardando,
+        finalizadas: fin.length,
+        taxaConclusao: total ? (fin.length * 100 / total) : 0,
+        totalItens: totalItems,
+        itensFinalizados: finItems,
+        mediaItensPorReserva: total ? (totalItems / total) : 0,
+        tempoMedioEntregaDias: leadCount ? (leadSum / leadCount) : 0,
+        entregasNoMesmoDiaPct: leadCount ? (sameDay * 100 / leadCount) : 0,
+        pendentesAtrasadas: overdue
+      };
+    }
+
+    function cards(k, extended = false, source = 'main') {
+      k = k || {};
+      const awaitingVal = k.aguardandoConfirmacao != null ? k.aguardandoConfirmacao : 0;
+      const total = Number(k.totalReservas) || 0;
+      const fin = Number(k.finalizadas) || 0;
+      const pend = Number(k.pendentes) || 0;
+      const overdue = Number(k.pendentesAtrasadas) || 0;
+      const ratePct = Number(k.taxaConclusao) || 0;
+      const sameDayPct = Number(k.entregasNoMesmoDiaPct) || 0;
+
+      let html =
+        card('Total de reservas', num(total), '', help.total, 'total', source, `${num(k.totalItens)} itens no total`) +
+        card('Pendentes', num(pend), 'amber', help.pending, 'pending', source, `${num(overdue)} fora do prazo`) +
+        card('Aguardando conf.', num(awaitingVal), 'purple', help.awaiting, 'awaiting', source, 'Aprovação do admin') +
+        card('Finalizadas', num(fin), 'green', help.finished, 'finished', source, `de ${num(total)} reservas`) +
+        card('Taxa de conclusão', num(ratePct, 1) + '%', '', help.rate, 'rate', source, '', ratePct) +
+        card('Itens finalizados', num(k.itensFinalizados), 'green', help.items, 'items', source, `de ${num(k.totalItens)} itens`);
+
+      if (extended) {
+        html +=
+          card('Média de itens', num(k.mediaItensPorReserva, 1), '', help.average, 'average', source, 'Itens por reserva') +
+          card('Tempo médio (dias)', num(k.tempoMedioEntregaDias, 1), 'purple', help.lead, 'lead', source, `SLA ${S.sla.KIT}d / ${S.sla.PARAQUEDA}d`) +
+          card('Entregas no dia', num(sameDayPct, 1) + '%', 'green', help.sameday, 'sameday', source, '', sameDayPct) +
+          card('Pendentes atrasadas', num(overdue), overdue > 0 ? 'red' : '', help.overdue, 'overdue', source, overdue > 0 ? 'Ação imediata' : 'Tudo no prazo');
+      }
+      return html;
+    }
+
+    function openKpiDetail(title, subtitle, subset, customMode = '') {
+      const total = subset.length;
+      const totalItems = subset.reduce((s, r) => s + (Number(r.qtdItensSeparados) || 0), 0);
+      const kits = subset.filter(r => r.tipo === 'KIT').length;
+      const paras = subset.filter(r => r.tipo === 'PARAQUEDA').length;
+      const fin = subset.filter(r => r.status === 'FINALIZADO');
+      const withinSla = fin.filter(r => {
+        const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+        return d != null && d >= 0 && d <= slaLimit(r);
+      }).length;
+
+      $('#kpiDetailTitle').textContent = title;
+      $('#kpiDetailPill').textContent = num(total);
+      $('#kpiDetailSub').textContent = subtitle;
+
+      let summaryBoxes = [
+        ['Registros', num(total)],
+        ['Total de itens', num(totalItems)],
+        ['KIT / PARAQUEDA', `${num(kits)} / ${num(paras)}`],
+        ['Dentro do prazo', fin.length ? `${num(withinSla * 100 / fin.length, 1)}% (${withinSla}/${fin.length})` : `SLA ${S.sla.KIT}d / ${S.sla.PARAQUEDA}d`]
+      ];
+      if (customMode === 'overdue') {
+        summaryBoxes[3] = ['Prazo configurado', `KIT ${S.sla.KIT}d • PARAQUEDA ${S.sla.PARAQUEDA}d`];
+      }
+      $('#kpiDetailSummary').innerHTML = summaryBoxes.map(x => `<div class="ficha-box"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
+
+      const rows = subset.slice(0, 200);
+      $('#kpiDetailRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
+          <td data-label="Solicitada">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Entrega / Espera">${r.status === 'FINALIZADO' ? fmtDate(r.dataEntrega) + ' ' : ''}${slaBadge(r)}</td>
+          <td data-label="Tipo">${esc(r.tipo || '—')}</td>
+          <td data-label="Modelo">${esc(r.modelo || '—')}</td>
+          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
+          <td data-label="Separador">${esc(r.separador || 'Aguardando')}</td>
+          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open-from-kpi="${esc(r.reserva)}">Abrir</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="9" class="empty">Nenhuma reserva neste grupo.</td></tr>';
+
+      $('#kpiDetailFootLeft').textContent = total > 200
+        ? `Exibindo as primeiras 200 de ${total} reservas.`
+        : `${total} reserva${total === 1 ? '' : 's'} listada${total === 1 ? '' : 's'}.`;
+
+      modal('kpiDetailModal', true);
+    }
+
+    function handleKpiClick(kpiKey, source) {
+      const baseRows = source === 'indicators' ? filteredIndicatorRows() : filteredMain();
+      const scopeText = source === 'indicators' ? 'com base nos filtros de Indicadores' : 'com base nos filtros de Reservas';
+
+      if (kpiKey === 'total') {
+        openKpiDetail('Total de Reservas', `Todas as reservas ${scopeText}.`, baseRows);
+      } else if (kpiKey === 'pending') {
+        openKpiDetail('Reservas Pendentes', `Reservas abertas aguardando separação ${scopeText}.`, baseRows.filter(r => r.status === 'PENDENTE'));
+      } else if (kpiKey === 'awaiting') {
+        openKpiDetail('Aguardando Confirmação', `Entregas enviadas pelos separadores para validação ${scopeText}.`, baseRows.filter(r => r.status === STATUS_AWAITING));
+      } else if (kpiKey === 'finished') {
+        openKpiDetail('Reservas Finalizadas', `Reservas confirmadas ${scopeText}.`, baseRows.filter(r => r.status === 'FINALIZADO'));
+      } else if (kpiKey === 'rate' || kpiKey === 'lead') {
+        const sorted = [...baseRows.filter(r => r.status === 'FINALIZADO')].sort((a, b) => {
+          const da = daysDiff(a.dataSolicitada, a.dataEntrega) ?? -1;
+          const db = daysDiff(b.dataSolicitada, b.dataEntrega) ?? -1;
+          return db - da;
+        });
+        openKpiDetail('Análise de Prazos e Conclusão', `Entregas finalizadas ordenadas pelo maior tempo de atendimento.`, sorted);
+      } else if (kpiKey === 'sameday') {
+        const list = baseRows.filter(r => r.status === 'FINALIZADO' && daysDiff(r.dataSolicitada, r.dataEntrega) === 0);
+        openKpiDetail('Entregas no Mesmo Dia', `Reservas solicitadas e finalizadas na mesma data ${scopeText}.`, list);
+      } else if (kpiKey === 'items' || kpiKey === 'average') {
+        const target = kpiKey === 'items' ? baseRows.filter(r => r.status === 'FINALIZADO') : baseRows;
+        const sorted = [...target].sort((a, b) => (Number(b.qtdItensSeparados) || 0) - (Number(a.qtdItensSeparados) || 0));
+        openKpiDetail('Detalhamento de Itens', `Reservas ordenadas pela maior quantidade de itens.`, sorted);
+      } else if (kpiKey === 'overdue') {
+        const today = todayIso();
+        const list = [...baseRows.filter(isOverduePending)].sort((a, b) => (daysDiff(b.dataSolicitada, today) || 0) - (daysDiff(a.dataSolicitada, today) || 0));
+        openKpiDetail('Pendentes Atrasadas (Fora do SLA)', `Reservas pendentes que ultrapassaram o prazo configurado (KIT ${S.sla.KIT}d / PARAQUEDA ${S.sla.PARAQUEDA}d).`, list, 'overdue');
+      }
+    }
+
+    /* ================= RENDER TABELAS ================= */
+    function assignment(r) {
+      if (r.tipo === 'KIT') return '<span class="badge general">GERAL</span>';
+      if (r.separador) return `<span class="badge assigned">ATRIBUÍDA A ${esc(r.separador)}</span>`;
+      return '<span class="badge waiting">AGUARDANDO ATRIBUIÇÃO</span>';
+    }
+
+    function renderPager(containerId, total, page, onPage) {
+      const el = $('#' + containerId);
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (total <= PAGE_SIZE) {
+        el.innerHTML = '';
+        return;
+      }
+      const start = (page - 1) * PAGE_SIZE + 1;
+      const end = Math.min(total, page * PAGE_SIZE);
+      el.innerHTML = `
+        <div class="count">Exibindo ${start}–${end} de ${total}</div>
+        <div class="pager-btns">
+          <button class="btn secondary" type="button" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Anterior</button>
+          <span class="count">Página ${page} de ${totalPages}</span>
+          <button class="btn secondary" type="button" data-p="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Próxima</button>
+        </div>
+      `;
+      el.querySelectorAll('button[data-p]').forEach(b => {
+        b.addEventListener('click', () => onPage(Number(b.dataset.p)));
+      });
+    }
+
+    function filteredMain() {
+      const q = $('#search').value.trim().toUpperCase();
+      const dStart = $('#resDateStart').value;
+      const dEnd = $('#resDateEnd').value;
+      const st = $('#statusFilter').value;
+      const tp = $('#typeFilter').value;
+      const sp = $('#separatorFilter').value;
+      const ld = $('#loadFilter').value;
+
+      let list = S.rows.filter(r => {
+        const hay = [
+          r.reserva, r.tipo, r.modelo, r.criadoPor, r.separador, r.recebedor, r.observacao,
+          ...(r.itens || []).flatMap(i => [i.material, i.descricao])
+        ].join(' ').toUpperCase();
+
+        const d = (r.dataSolicitada || '').slice(0, 10);
+        if (dStart && (!d || d < dStart)) return false;
+        if (dEnd && (!d || d > dEnd)) return false;
+
+        const matchLoad = !ld || (ld === 'atual' ? r.presenteNaCargaAtual : !r.presenteNaCargaAtual);
+        return (!q || hay.includes(q)) && (!st || r.status === st) && (!tp || r.tipo === tp) && (!sp || r.separador === sp) && matchLoad;
+      });
+
+      if (S.sortBy !== 'default') {
+        const dir = S.sortDir === 'asc' ? 1 : -1;
+        list = [...list].sort((a, b) => String(a[S.sortBy] || '').localeCompare(String(b[S.sortBy] || ''), 'pt-BR', { numeric: true }) * dir);
+      }
+      return list;
+    }
+
+    function renderReservations() {
+      const rows = filteredMain();
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (S.mainPage > totalPages) S.mainPage = totalPages;
+      const slice = rows.slice((S.mainPage - 1) * PAGE_SIZE, S.mainPage * PAGE_SIZE);
+
+      $('#mainKpis').innerHTML = cards(computeKpis(rows), false, 'main');
+      $('#resultCount').textContent = `${rows.length} reserva${rows.length === 1 ? '' : 's'}`;
+      $('#reservationRows').innerHTML = slice.length ? slice.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}<button class="copy-btn" type="button" data-copy="${esc(r.reserva)}" title="Copiar reserva">Copiar</button></td>
+          <td data-label="Data">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Tipo">${esc(r.tipo || '—')}</td>
+          <td data-label="Modelo">${esc(r.modelo || '—')}</td>
+          <td data-label="Mov.">${esc(r.tipoMovimento || '—')}</td>
+          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
+          <td data-label="Solicitante">${esc(r.criadoPor || '—')}</td>
+          <td data-label="Atribuição">${assignment(r)}</td>
+          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open="${esc(r.reserva)}">${r.status === STATUS_AWAITING ? 'Confirmar' : 'Ver detalhes'}</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="10" class="empty">Nenhuma reserva encontrada.</td></tr>`;
+
+      renderPager('mainPager', rows.length, S.mainPage, p => {
+        S.mainPage = p;
+        renderReservations();
+      });
+    }
+
+    function renderMine() {
+      const q = $('#mySearch').value.trim().toUpperCase();
+      const pendingAll = S.mine.filter(r => r.status === 'PENDENTE');
+      const rows = pendingAll
+        .filter(r => !q || [r.reserva, r.criadoPor, ...(r.itens || []).flatMap(i => [i.material, i.descricao])].join(' ').toUpperCase().includes(q))
+        .sort((a, b) => String(a.dataSolicitada || '').localeCompare(String(b.dataSolicitada || '')));
+
+      const today = todayIso();
+      const awaitingCount = S.mine.filter(r => r.status === STATUS_AWAITING).length;
+      const finToday = S.mine.filter(r => r.status === 'FINALIZADO' && r.dataEntrega === today).length;
+      const finTotal = S.mine.filter(r => r.status === 'FINALIZADO').length;
+
+      $('#myKpis').innerHTML =
+        card('Pendentes agora', num(pendingAll.length), 'amber', help.pending) +
+        card('Aguardando conf.', num(awaitingCount), 'purple', help.awaiting) +
+        card('Finalizadas hoje', num(finToday), 'green', 'Reservas confirmadas para você hoje.') +
+        card('Total finalizadas', num(finTotal), '', help.finished);
+
+      $('#myCount').textContent = `${rows.length} reserva${rows.length === 1 ? '' : 's'} pendente${rows.length === 1 ? '' : 's'} para você`;
+      $('#myRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}<button class="copy-btn" type="button" data-copy="${esc(r.reserva)}">Copiar</button></td>
+          <td data-label="Data">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Espera">${slaBadge(r)}</td>
+          <td data-label="Mov.">${esc(r.tipoMovimento || '—')}</td>
+          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
+          <td data-label="Solicitante">${esc(r.criadoPor || '—')}</td>
+          <td data-label="Status"><span class="badge pendente">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open="${esc(r.reserva)}">Separar / Enviar</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="8" class="empty">Nenhuma reserva pendente atribuída a você.</td></tr>';
+    }
+
+    function renderOpen() {
+      const q = $('#openSearch').value.trim().toUpperCase();
+      const tp = $('#openTypeFilter').value;
+      const sp = $('#openSepFilter').value;
+
+      const rows = S.rows
+        .filter(r => r.status === 'PENDENTE' || r.status === STATUS_AWAITING)
+        .filter(r => {
+          const hay = [r.reserva, r.tipo, r.modelo, r.criadoPor, r.separador, ...(r.itens || []).flatMap(i => [i.material, i.descricao])].join(' ').toUpperCase();
+          return (!q || hay.includes(q)) && (!tp || r.tipo === tp) && (!sp || r.separador === sp);
+        })
+        .sort((a, b) => String(a.dataSolicitada || '').localeCompare(String(b.dataSolicitada || '')));
+
+      $('#openCount').textContent = `${rows.length} reserva${rows.length === 1 ? '' : 's'} em aberto no setor`;
+      $('#openRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
+          <td data-label="Data">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Espera">${slaBadge(r)}</td>
+          <td data-label="Tipo">${esc(r.tipo || '—')}</td>
+          <td data-label="Modelo">${esc(r.modelo || '—')}</td>
+          <td data-label="Itens"><b>${num(r.qtdItensSeparados)}</b></td>
+          <td data-label="Solicitante">${esc(r.criadoPor || '—')}</td>
+          <td data-label="Atribuição">${assignment(r)}</td>
+          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open="${esc(r.reserva)}">Consultar</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="10" class="empty">Nenhuma reserva em aberto no momento.</td></tr>';
+    }
+
+    function renderHistory() {
+      const q = $('#histSearch').value.trim().toUpperCase();
+      const st = $('#histStatusFilter').value;
+
+      const rows = S.mine
+        .filter(r => r.status === 'FINALIZADO' || r.status === STATUS_AWAITING)
+        .filter(r => {
+          const hay = [r.reserva, r.recebedor, r.criadoPor, ...(r.itens || []).flatMap(i => [i.material, i.descricao])].join(' ').toUpperCase();
+          return (!q || hay.includes(q)) && (!st || r.status === st);
+        })
+        .sort((a, b) => String(b.dataEntrega || '').localeCompare(String(a.dataEntrega || '')));
+
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (S.histPage > totalPages) S.histPage = totalPages;
+      const slice = rows.slice((S.histPage - 1) * PAGE_SIZE, S.histPage * PAGE_SIZE);
+
+      $('#histCount').textContent = `${rows.length} registro${rows.length === 1 ? '' : 's'} no seu histórico`;
+      $('#histRows').innerHTML = slice.length ? slice.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
+          <td data-label="Solicitada">${fmtDate(r.dataSolicitada)}</td>
+          <td data-label="Entregue">${fmtDate(r.dataEntrega)}</td>
+          <td data-label="Mov.">${esc(r.tipoMovimento || '—')}</td>
+          <td data-label="Itens">${num(r.qtdItensSeparados)}</td>
+          <td data-label="Solicitante">${esc(r.criadoPor || '—')}</td>
+          <td data-label="Recebedor">${esc(r.recebedor || '—')}</td>
+          <td data-label="Status"><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Ação"><button class="link" type="button" data-open="${esc(r.reserva)}">Ver detalhes</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="9" class="empty">Nenhuma entrega encontrada no seu histórico.</td></tr>';
+
+      renderPager('histPager', rows.length, S.histPage, p => {
+        S.histPage = p;
+        renderHistory();
+      });
+    }
+
+    /* ================= MODAL RESERVA & FICHA RESUMO ================= */
+    function updatePickProgress() {
+      const items = S.selected?.itens || [];
+      const prog = $('#pickProgress');
+      if (!items.length) {
+        prog.classList.add('hidden');
+        return;
+      }
+      const checkedCount = items.filter(i => S.pickedItems[i.item]).length;
+      prog.classList.remove('hidden');
+      prog.textContent = `${checkedCount} / ${items.length} conferidos`;
+    }
+
+    function openSummaryModal(r, fromForm = false) {
+      S.selected = r;
+      $('#fichaNumPill').textContent = r.reserva;
+      $('#fichaTypePill').textContent = r.tipo || 'NÃO DEFINIDO';
+      $('#fichaMainTitle').textContent = r.tipo === 'KIT'
+        ? `KIT • ${r.modelo || 'SEM MODELO'}`
+        : `${r.tipo || 'RESERVA'} • ${r.separador || 'AGUARDANDO'}`;
+      $('#fichaSubTitle').textContent = `${fmtDate(r.dataSolicitada)} • Mov. ${r.tipoMovimento || '—'} • ${num(r.qtdItensSeparados)} ite${Number(r.qtdItensSeparados) === 1 ? 'm' : 'ns'}`;
+
+      const stBadge = $('#fichaStatusBadge');
+      stBadge.className = 'badge ' + statusClass(r.status);
+      stBadge.textContent = r.status;
+
+      let leadLabel = '—';
+      const lim = slaLimit(r);
+      if (r.status === 'FINALIZADO' && r.dataSolicitada && r.dataEntrega) {
+        const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+        if (d != null && d >= 0) leadLabel = d === 0 ? `Mesmo dia (Prazo ${lim}d)` : `${d} dia${d === 1 ? '' : 's'} (Prazo ${lim}d)`;
+      } else if (r.dataSolicitada) {
+        const d = daysDiff(r.dataSolicitada, todayIso());
+        if (d != null && d >= 0) leadLabel = d === 0 ? `Hoje (Prazo ${lim}d)` : `${d}d / ${lim}d${d > lim ? ' • Atrasada' : ''}`;
+      }
+
+      const cardsData = [
+        ['Reserva', r.reserva],
+        ['Atualizado em', r.atualizadoEm || '—'],
+        ['Tipo / Modelo', r.tipo === 'KIT' ? `KIT (${r.modelo || '—'})` : (r.tipo || '—')],
+        ['Data solicitada', fmtDate(r.dataSolicitada)],
+        ['Data de entrega', fmtDate(r.dataEntrega)],
+        ['Tempo atendimento', leadLabel],
+        ['Separador', r.separador || 'Aguardando'],
+        ['Recebedor', r.recebedor || '—'],
+        ['Solicitante SAP', r.criadoPor || '—'],
+        ['Tipo movimento', r.tipoMovimento || '—'],
+        ['Qtd. itens', num(r.qtdItensSeparados)],
+        ['Carga MB24', r.presenteNaCargaAtual ? 'Carga atual' : 'Histórico']
+      ];
+
+      $('#fichaGrid').innerHTML = cardsData.map(x => `<div class="ficha-box"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
+      $('#fichaObsText').textContent = r.observacao ? r.observacao : 'Sem observações registradas.';
+
+      const items = r.itens || [];
+      $('#fichaItemsWrap').classList.toggle('hidden', !items.length);
+      $('#fichaItemRows').innerHTML = items.map(i => `
+        <tr>
+          <td>${esc(i.item)}</td>
+          <td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
+          <td>${esc(i.descricao)}</td>
+          <td>${num(i.quantidade, 3)}</td>
+          <td>${esc(i.unidade)}</td>
+        </tr>
+      `).join('');
+
+      $('#fichaFootLeft').textContent = `Solicitado por: ${r.criadoPor || '—'}`;
+      const shortReq = r.requestId ? ` • #${r.requestId.slice(0, 8)}` : '';
+      $('#fichaFootRight').textContent = `${r.reserva}${shortReq}`;
+
+      const admin = S.role === 'ADMIN';
+      const canReopen = admin && (r.status === 'FINALIZADO' || r.status === STATUS_AWAITING);
+      $('#fichaReopenBtn').classList.toggle('hidden', !canReopen);
+      $('#fichaBackEditBtn').classList.toggle('hidden', !fromForm);
+      modal('summaryModal', true);
+    }
+
+    function openReservation(reservaId) {
+      const r = S.rows.find(x => x.reserva === reservaId);
+      if (!r) return;
+
+      const isFinal = r.status === 'FINALIZADO';
+      const canSepEdit = S.role === 'SEPARADOR' && r.status === 'PENDENTE' && r.tipo === 'PARAQUEDA' && r.separador === S.user;
+      if (isFinal || (S.role === 'SEPARADOR' && !canSepEdit)) {
+        openSummaryModal(r, false);
+        return;
+      }
+
+      openReservationForm(r);
+    }
+
+    function openReservationForm(r) {
+      S.selected = r;
+      S.pickedItems = {};
+
+      $('#modalTitle').innerHTML = `Reserva ${esc(r.reserva)} <button class="copy-btn" type="button" data-copy="${esc(r.reserva)}">Copiar</button>`;
+      $('#editReserva').value = r.reserva;
+      $('#summary').innerHTML = [
+        ['Data solicitada', fmtDate(r.dataSolicitada)],
+        ['Tipo', r.tipo || 'Não definido'],
+        ['Modelo', r.modelo || '—'],
+        ['Solicitante SAP', r.criadoPor || '—'],
+        ['Movimento', r.tipoMovimento || '—'],
+        ['Itens', r.qtdItensSeparados],
+        ['Atribuição', r.separador || 'Aguardando'],
+        ['Status', r.status]
+      ].map(x => `<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
+
+      const items = r.itens || [];
+      $('#itemRows').innerHTML = items.length ? items.map(i => `
+        <tr class="pick-row" data-item-row="${esc(i.item)}">
+          <td><input type="checkbox" class="pick-check" data-pick="${esc(i.item)}" aria-label="Conferir item ${esc(i.item)}"></td>
+          <td>${esc(i.item)}</td>
+          <td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
+          <td>${esc(i.descricao)}</td>
+          <td>${num(i.quantidade, 3)}</td>
+          <td>${esc(i.unidade)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="empty">Itens não disponíveis na carga atual.</td></tr>';
+
+      updatePickProgress();
+
+      $$('input[name="tipo"]').forEach(x => x.checked = x.value === (r.tipo || r.tipoSugerido));
+      $('#modelInput').value = r.modelo || r.modeloSugerido || '';
+      $('#deliveryDate').value = r.dataEntrega || todayIso();
+      $('#receiverInput').value = r.recebedor || '';
+      $('#noteInput').value = r.observacao || '';
+      $('#separatorInput').value = r.separador === 'GERAL' ? '' : (r.separador || '');
+
+      updateTypeUI();
+      modal('reservationModal', true);
+    }
+
+    function updateTypeUI() {
+      const r = S.selected;
+      if (!r) return;
+      const admin = S.role === 'ADMIN';
+      const sep = S.role === 'SEPARADOR';
+      const isPending = r.status === 'PENDENTE';
+      const isAwaiting = r.status === STATUS_AWAITING;
+      const isFinal = r.status === 'FINALIZADO';
+
+      const canSepEdit = sep && isPending && r.tipo === 'PARAQUEDA' && r.separador === S.user;
+      const readOnly = isFinal || (sep && !canSepEdit);
+
+      const t = $('input[name="tipo"]:checked')?.value || '';
+      const kit = t === 'KIT';
+
+      $('#modelField').classList.toggle('hidden', t === 'PARAQUEDA');
+      $('#separatorInput').innerHTML = kit
+        ? '<option value="GERAL">GERAL</option>'
+        : '<option value="">Selecione</option>' + (S.options.separadores || []).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+
+      if (kit) {
+        $('#separatorInput').value = 'GERAL';
+      } else if (r.separador && r.separador !== 'GERAL') {
+        $('#separatorInput').value = r.separador;
+      }
+      if (t === 'PARAQUEDA' && admin && !readOnly) $('#modelInput').value = '';
+
+      $$('input[name="tipo"]').forEach(x => x.disabled = readOnly || sep);
+      $('#modelInput').disabled = readOnly || sep;
+      $('#separatorInput').disabled = readOnly || kit || !admin;
+      $('#deliveryDate').disabled = readOnly;
+      $('#receiverInput').disabled = readOnly;
+      $('#noteInput').disabled = readOnly;
+
+      $('#readonlyBanner').classList.toggle('hidden', !(sep && readOnly));
+      $('#awaitingBanner').classList.toggle('hidden', !(admin && isAwaiting));
+
+      $('#reopenBtn').classList.toggle('hidden', !(admin && (isFinal || isAwaiting)));
+      $('#assignBtn').classList.toggle('hidden', !(admin && isPending && t === 'PARAQUEDA'));
+      $('#finishBtn').classList.toggle('hidden', readOnly);
+
+      if (sep) {
+        $('#finishBtn').textContent = 'Enviar para confirmação';
+      } else if (admin && isAwaiting) {
+        $('#finishBtn').textContent = 'Confirmar finalização';
+      } else {
+        $('#finishBtn').textContent = 'Finalizar reserva';
+      }
+    }
+
+    /* ================= INDICADORES & GRAFICOS MODERNOS ================= */
+    function filteredIndicatorRows() {
+      const start = $('#kpiStart').value;
+      const end = $('#kpiEnd').value;
+      const tp = $('#kpiType').value;
+      const sp = $('#kpiSep').value;
+      const md = $('#kpiModel').value;
+      const rq = $('#kpiReq').value;
+      const st = $('#kpiStatus').value;
+
+      return S.rows.filter(r => {
+        const d = (r.dataSolicitada || '').slice(0, 10);
+        if (start && (!d || d < start)) return false;
+        if (end && (!d || d > end)) return false;
+        if (tp && r.tipo !== tp) return false;
+        if (sp && r.separador !== sp) return false;
+        if (md && r.modelo !== md) return false;
+        if (rq && r.criadoPor !== rq) return false;
+        if (st && r.status !== st) return false;
+        return true;
+      });
+    }
+
+    function applyQuickPeriod(period) {
+      $$('.pill[data-period]').forEach(p => p.classList.toggle('active', p.dataset.period === period));
+      const today = todayIso();
+      if (period === 'today') {
+        $('#kpiStart').value = today;
+        $('#kpiEnd').value = today;
+      } else if (period === '7') {
+        $('#kpiStart').value = addDaysIso(-6);
+        $('#kpiEnd').value = today;
+      } else if (period === 'month') {
+        $('#kpiStart').value = monthStartIso();
+        $('#kpiEnd').value = today;
+      } else {
+        $('#kpiStart').value = '';
+        $('#kpiEnd').value = '';
+      }
+      renderIndicators();
+    }
+
+    function group(rows, keyFn, filterFn = () => true) {
+      const o = {};
+      rows.filter(filterFn).forEach(r => {
+        const k = keyFn(r) || 'Não informado';
+        o[k] = (o[k] || 0) + 1;
+      });
+      return o;
+    }
+
+    function topEntries(obj, limit = 10) {
+      return Object.entries(obj)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit)
+        .reduce((acc, [k, v]) => { acc[k] = v; return acc; }, {});
+    }
+
+    function drawChart(id, cfg) {
+      if (S.charts[id]) S.charts[id].destroy();
+      const ctx = $('#' + id);
+      if (!ctx) return;
+      S.charts[id] = new Chart(ctx, cfg);
+    }
+
+    function renderSeparatorPerformance(rows) {
+      const seps = [...new Set(rows.map(r => r.separador).filter(Boolean))].sort();
+      const tbody = $('#sepPerfRows');
+      if (!seps.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty">Sem dados de separadores neste filtro.</td></tr>';
+        return;
+      }
+
+      const list = seps.map(sep => {
+        const sub = rows.filter(r => r.separador === sep);
+        const pend = sub.filter(r => r.status === 'PENDENTE').length;
+        const awaitC = sub.filter(r => r.status === STATUS_AWAITING).length;
+        const fin = sub.filter(r => r.status === 'FINALIZADO');
+        const overdue = sub.filter(isOverduePending).length;
+
+        let leadSum = 0, leadCount = 0, inSla = 0;
+        fin.forEach(r => {
+          const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+          if (d != null && d >= 0) {
+            leadSum += d;
+            leadCount++;
+            if (d <= slaLimit(r)) inSla++;
+          }
+        });
+
+        const avgDays = leadCount ? (leadSum / leadCount) : 0;
+        const slaPct = leadCount ? (inSla * 100 / leadCount) : 0;
+        return { sep, total: sub.length, pend, awaitC, fin: fin.length, overdue, avgDays, slaPct, hasFin: leadCount > 0 };
+      }).sort((a, b) => b.total - a.total);
+
+      tbody.innerHTML = list.map(x => {
+        const barColor = x.slaPct >= 90 ? '#16a34a' : (x.slaPct >= 70 ? '#d97706' : '#dc2626');
+        const slaCell = x.hasFin
+          ? `<div class="sla-bar-cell"><div class="sla-bar-track"><div class="sla-bar-fill" style="width:${x.slaPct.toFixed(1)}%;background:${barColor}"></div></div><b>${num(x.slaPct, 1)}%</b></div>`
+          : '—';
+        return `
+        <tr>
+          <td data-label="Separador"><b>${esc(x.sep)}</b></td>
+          <td data-label="Total">${num(x.total)}</td>
+          <td data-label="Pendentes">${x.pend ? `<span class="badge pendente">${num(x.pend)}</span>` : '0'}</td>
+          <td data-label="Aguardando">${x.awaitC ? `<span class="badge aguardando">${num(x.awaitC)}</span>` : '0'}</td>
+          <td data-label="Finalizadas"><span class="badge finalizado">${num(x.fin)}</span></td>
+          <td data-label="Atrasadas">${x.overdue ? `<span class="badge sla-late">${num(x.overdue)}</span>` : '0'}</td>
+          <td data-label="Tempo médio">${x.hasFin ? num(x.avgDays, 1) + 'd' : '—'}</td>
+          <td data-label="% No prazo">${slaCell}</td>
+          <td data-label="Ação"><button class="link" type="button" data-sep-detail="${esc(x.sep)}">Ver ficha</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    const hoverPointer = (e, els) => {
+      if (e && e.native && e.native.target) {
+        e.native.target.style.cursor = els && els.length ? 'pointer' : 'default';
+      }
+    };
+
+    const valueLabelsPlugin = {
+      id: 'valueLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx, config } = chart;
+        const type = config.type;
+        if (type === 'doughnut') {
+          const meta = chart.getDatasetMeta(0);
+          const data = chart.data.datasets[0]?.data || [];
+          ctx.save();
+          ctx.font = '800 12px Inter, Segoe UI, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          meta.data.forEach((arc, i) => {
+            const val = Number(data[i]) || 0;
+            if (!val) return;
+            const span = arc.endAngle - arc.startAngle;
+            if (span < 0.28) return;
+            const pos = arc.tooltipPosition();
+            ctx.fillText(num(val), pos.x, pos.y);
+          });
+          ctx.restore();
+        } else if (type === 'bar' && config.options?.indexAxis === 'y' && !config.options?.scales?.x?.stacked) {
+          const meta = chart.getDatasetMeta(0);
+          const data = chart.data.datasets[0]?.data || [];
+          ctx.save();
+          ctx.font = '800 11px Inter, Segoe UI, sans-serif';
+          ctx.fillStyle = '#334155';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          meta.data.forEach((bar, i) => {
+            const val = Number(data[i]) || 0;
+            ctx.fillText(num(val), bar.x + 6, bar.y);
+          });
+          ctx.restore();
+        }
+      }
+    };
+
+    const centerTextPlugin = {
+      id: 'centerText',
+      afterDraw(chart) {
+        const opts = chart.config.options?.plugins?.centerText;
+        if (!opts || !opts.value) return;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const cx = (chartArea.left + chartArea.right) / 2;
+        const cy = (chartArea.top + chartArea.bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 24px Inter, Segoe UI, sans-serif';
+        ctx.fillStyle = opts.color || '#0b2342';
+        ctx.fillText(opts.value, cx, cy - 8);
+        if (opts.label) {
+          ctx.font = '700 11px Inter, Segoe UI, sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(opts.label, cx, cy + 14);
+        }
+        ctx.restore();
+      }
+    };
+
+    function toggleCrossFilter(selectId, value) {
+      const sel = $('#' + selectId);
+      if (!sel) return;
+      sel.value = sel.value === value ? '' : value;
+      renderIndicators();
+    }
+
+    function renderActiveKpiChips() {
+      const map = [
+        { id: 'kpiType', label: 'Tipo' },
+        { id: 'kpiSep', label: 'Separador' },
+        { id: 'kpiModel', label: 'Modelo' },
+        { id: 'kpiReq', label: 'Solicitante' },
+        { id: 'kpiStatus', label: 'Status' }
+      ];
+      const chips = map
+        .filter(m => $('#' + m.id).value)
+        .map(m => `<button class="xfilter-chip" type="button" data-clear-xfilter="${m.id}">${m.label}: ${esc($('#' + m.id).value)} ✕</button>`);
+      const box = $('#activeKpiChips');
+      box.innerHTML = chips.length ? `<span class="period-label">Filtros ativos:</span>${chips.join('')}` : '';
+      box.classList.toggle('hidden', !chips.length);
+    }
+
+    function renderIndicators() {
+      renderActiveKpiChips();
+      const rows = filteredIndicatorRows();
+      $('#indicatorKpis').innerHTML = cards(computeKpis(rows), true, 'indicators');
+
+      // 1. Dona Tipo de Reserva (Power BI)
+      const tpDefs = [
+        { key: 'PARAQUEDA', label: 'PARAQUEDA', color: '#2563eb' },
+        { key: 'KIT', label: 'KIT', color: '#7c3aed' }
+      ];
+      const tpCounts = tpDefs.map(d => rows.filter(r => r.tipo === d.key).length);
+      const tpTotal = tpCounts.reduce((a, b) => a + b, 0);
+      drawChart('typeDonutChart', {
+        type: 'doughnut',
+        data: {
+          labels: tpDefs.map((d, i) => {
+            const pct = tpTotal ? num(tpCounts[i] * 100 / tpTotal, 1) : '0';
+            return `${d.label}: ${num(tpCounts[i])} (${pct}%)`;
+          }),
+          datasets: [{
+            data: tpCounts,
+            backgroundColor: tpDefs.map(d => d.color),
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        plugins: [centerTextPlugin, valueLabelsPlugin],
+        options: {
+          cutout: '64%',
+          responsive: true,
+          maintainAspectRatio: false,
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            toggleCrossFilter('kpiType', tpDefs[els[0].index].key);
+          },
+          plugins: {
+            legend: { position: 'right', labels: { usePointStyle: true, padding: 14, font: { size: 12, weight: '600' } } },
+            centerText: { value: num(rows.length), label: 'RESERVAS', color: '#0b2342' }
+          }
+        }
+      });
+
+      const stDefs = [
+        { key: 'PENDENTE', label: 'PENDENTE', color: '#f59e0b' },
+        { key: STATUS_AWAITING, label: 'AGUARDANDO', color: '#7c3aed' },
+        { key: 'FINALIZADO', label: 'FINALIZADO', color: '#16a34a' }
+      ];
+      const stCounts = stDefs.map(d => rows.filter(r => r.status === d.key).length);
+
+      $('#statusChips').innerHTML = stDefs.map((d, idx) => `
+        <button class="status-chip" type="button" data-status-chip="${esc(d.key)}">
+          <span class="dot" style="background:${d.color}"></span>
+          <span>${d.label}: <b>${num(stCounts[idx])}</b></span>
+        </button>
+      `).join('');
+
+      drawChart('statusChart', {
+        type: 'bar',
+        data: {
+          labels: stDefs.map(d => d.label),
+          datasets: [{
+            label: 'Reservas',
+            data: stCounts,
+            backgroundColor: stDefs.map(d => d.color),
+            borderRadius: 8,
+            barPercentage: 0.58
+          }]
+        },
+        plugins: [valueLabelsPlugin],
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 36 } },
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            toggleCrossFilter('kpiStatus', stDefs[els[0].index].key);
+          },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Cumprimento de SLA
+      const inSlaFin = rows.filter(r => {
+        if (r.status !== 'FINALIZADO') return false;
+        const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+        return d != null && d >= 0 && d <= slaLimit(r);
+      });
+      const outSlaFin = rows.filter(r => {
+        if (r.status !== 'FINALIZADO') return false;
+        const d = daysDiff(r.dataSolicitada, r.dataEntrega);
+        return d != null && d > slaLimit(r);
+      });
+      const inSlaOpen = rows.filter(r => r.status === 'PENDENTE' && !isOverduePending(r));
+      const outSlaOpen = rows.filter(isOverduePending);
+
+      const slaBuckets = [
+        { label: 'Finalizadas no prazo', list: inSlaFin, color: '#16a34a' },
+        { label: 'Finalizadas fora prazo', list: outSlaFin, color: '#f59e0b' },
+        { label: 'Pendentes no prazo', list: inSlaOpen, color: '#2563eb' },
+        { label: 'Pendentes atrasadas', list: outSlaOpen, color: '#dc2626' }
+      ];
+
+      const totalFinSla = inSlaFin.length + outSlaFin.length;
+      const slaRatePct = totalFinSla ? (inSlaFin.length * 100 / totalFinSla) : 0;
+      const slaCenterColor = slaRatePct >= 90 ? '#16a34a' : (slaRatePct >= 70 ? '#d97706' : '#dc2626');
+      const slaTotalAll = slaBuckets.reduce((s, b) => s + b.list.length, 0);
+      drawChart('slaChart', {
+        type: 'doughnut',
+        data: {
+          labels: slaBuckets.map(b => {
+            const pct = slaTotalAll ? num(b.list.length * 100 / slaTotalAll, 1) : '0';
+            return `${b.label}: ${num(b.list.length)} (${pct}%)`;
+          }),
+          datasets: [{
+            data: slaBuckets.map(b => b.list.length),
+            backgroundColor: slaBuckets.map(b => b.color),
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        plugins: [centerTextPlugin, valueLabelsPlugin],
+        options: {
+          cutout: '64%',
+          responsive: true,
+          maintainAspectRatio: false,
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const b = slaBuckets[els[0].index];
+            openKpiDetail(b.label, `Prazo configurado: KIT ${S.sla.KIT}d • PARAQUEDA ${S.sla.PARAQUEDA}d.`, b.list);
+          },
+          plugins: {
+            legend: { position: 'right', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
+            centerText: {
+              value: totalFinSla ? num(slaRatePct, 1) + '%' : '—',
+              label: 'NO PRAZO (SLA)',
+              color: slaCenterColor
+            }
+          }
+        }
+      });
+
+      // Tendencia diaria
+      const solByDate = group(rows, r => r.dataSolicitada, r => Boolean(r.dataSolicitada));
+      const entByDate = group(rows, r => r.dataEntrega, r => r.status === 'FINALIZADO' && Boolean(r.dataEntrega));
+      const allDates = [...new Set([...Object.keys(solByDate), ...Object.keys(entByDate)])].sort().slice(-14);
+      drawChart('trendChart', {
+        type: 'line',
+        data: {
+          labels: allDates.map(fmtDate),
+          datasets: [
+            { label: 'Solicitadas', data: allDates.map(d => solByDate[d] || 0), borderColor: '#2563eb', backgroundColor: '#2563eb1c', fill: true, tension: .32, pointRadius: 4, pointHoverRadius: 6 },
+            { label: 'Finalizadas', data: allDates.map(d => entByDate[d] || 0), borderColor: '#16a34a', backgroundColor: '#16a34a1c', fill: true, tension: .32, pointRadius: 4, pointHoverRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      // Carga por separador (Cross-filter)
+      const seps = [...new Set(rows.map(r => r.separador).filter(Boolean))].sort();
+      drawChart('separatorChart', {
+        type: 'bar',
+        data: {
+          labels: seps,
+          datasets: [
+            { label: 'Finalizadas', data: seps.map(s => rows.filter(r => r.separador === s && r.status === 'FINALIZADO').length), backgroundColor: '#16a34a', borderRadius: 4 },
+            { label: 'Aguardando', data: seps.map(s => rows.filter(r => r.separador === s && r.status === STATUS_AWAITING).length), backgroundColor: '#7c3aed', borderRadius: 4 },
+            { label: 'Pendentes', data: seps.map(s => rows.filter(r => r.separador === s && r.status === 'PENDENTE').length), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            toggleCrossFilter('kpiSep', seps[els[0].index]);
+          },
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { stacked: true, beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } },
+            y: { stacked: true, grid: { display: false } }
+          }
+        }
+      });
+
+      // Top recebedores
+      const recData = topEntries(group(rows, r => r.recebedor, r => Boolean(r.recebedor)), 8);
+      const recLabels = Object.keys(recData);
+      drawChart('receiverChart', {
+        type: 'bar',
+        data: {
+          labels: recLabels,
+          datasets: [{ label: 'Recebimentos', data: Object.values(recData), backgroundColor: '#0ea5e9', borderRadius: 6, barPercentage: 0.6 }]
+        },
+        plugins: [valueLabelsPlugin],
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 32 } },
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const recName = recLabels[els[0].index];
+            openKpiDetail(`Recebedor: ${recName}`, 'Reservas entregues para o recebedor selecionado.', rows.filter(r => r.recebedor === recName));
+          },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Top solicitantes SAP (Cross-filter)
+      const reqData = topEntries(group(rows, r => r.criadoPor, r => Boolean(r.criadoPor)), 8);
+      const reqLabels = Object.keys(reqData);
+      drawChart('requesterChart', {
+        type: 'bar',
+        data: {
+          labels: reqLabels,
+          datasets: [{ label: 'Solicitações', data: Object.values(reqData), backgroundColor: '#7c3aed', borderRadius: 6, barPercentage: 0.6 }]
+        },
+        plugins: [valueLabelsPlugin],
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 32 } },
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            toggleCrossFilter('kpiReq', reqLabels[els[0].index]);
+          },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Top modelos (KIT) (Cross-filter)
+      const modData = topEntries(group(rows, r => r.modelo, r => r.tipo === 'KIT' && Boolean(r.modelo)), 10);
+      const modLabels = Object.keys(modData);
+      drawChart('modelChart', {
+        type: 'bar',
+        data: {
+          labels: modLabels,
+          datasets: [{ label: 'KITs', data: Object.values(modData), backgroundColor: '#2563eb', borderRadius: 6, barPercentage: 0.6 }]
+        },
+        plugins: [valueLabelsPlugin],
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 32 } },
+          onHover: hoverPointer,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            toggleCrossFilter('kpiModel', modLabels[els[0].index]);
+          },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      renderSeparatorPerformance(rows);
+    }
+
+    function exportFilteredCsv() {
+      const rows = filteredMain();
+      if (!rows.length) {
+        toast('Nenhuma reserva para exportar.', true);
+        return;
+      }
+      const headers = ['Reserva', 'Data Solicitada', 'Data Entrega', 'Tipo', 'Modelo', 'Movimento', 'Itens', 'Solicitante SAP', 'Separador', 'Recebedor', 'Status', 'Observacao'];
+      const escCsv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [headers.map(escCsv).join(';')];
+      rows.forEach(r => {
+        lines.push([
+          r.reserva, fmtDate(r.dataSolicitada), fmtDate(r.dataEntrega), r.tipo, r.modelo,
+          r.tipoMovimento, r.qtdItensSeparados, r.criadoPor, r.separador, r.recebedor, r.status, r.observacao
+        ].map(escCsv).join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reservas_sap_${todayIso()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ================= EVENTOS ================= */
+    document.addEventListener('click', e => {
+      const tipBtn = e.target.closest('.tip-icon');
+      $$('.tip.open').forEach(t => {
+        if (!tipBtn || t !== tipBtn.closest('.tip')) t.classList.remove('open');
+      });
+      if (tipBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        tipBtn.closest('.tip').classList.toggle('open');
+        return;
+      }
+
+      const kpiCard = e.target.closest('.kpi.clickable[data-kpi]');
+      if (kpiCard) {
+        handleKpiClick(kpiCard.dataset.kpi, kpiCard.dataset.source);
+        return;
+      }
+
+      const clearX = e.target.closest('[data-clear-xfilter]');
+      if (clearX) {
+        const sel = $('#' + clearX.dataset.clearXfilter);
+        if (sel) { sel.value = ''; renderIndicators(); }
+        return;
+      }
+
+      const statusChip = e.target.closest('[data-status-chip]');
+      if (statusChip) {
+        toggleCrossFilter('kpiStatus', statusChip.dataset.statusChip);
+        return;
+      }
+
+      const sepBtn = e.target.closest('[data-sep-detail]');
+      if (sepBtn) {
+        const sepName = sepBtn.dataset.sepDetail;
+        const rows = filteredIndicatorRows().filter(r => r.separador === sepName);
+        openKpiDetail(`Separador: ${sepName}`, 'Reservas atribuídas ao separador no período filtrado.', rows);
+        return;
+      }
+
+      const openFromKpi = e.target.closest('[data-open-from-kpi]');
+      if (openFromKpi) {
+        modal('kpiDetailModal', false);
+        openReservation(openFromKpi.dataset.openFromKpi);
+        return;
+      }
+
+      const openBtn = e.target.closest('[data-open]');
+      if (openBtn) {
+        openReservation(openBtn.dataset.open);
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy);
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const pick = e.target.closest('.pick-check');
+      if (pick) {
+        const id = pick.dataset.pick;
+        S.pickedItems[id] = pick.checked;
+        const row = pick.closest('tr');
+        if (row) row.classList.toggle('checked', pick.checked);
+        updatePickProgress();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      $$('.tip.open').forEach(t => t.classList.remove('open'));
+      if (!$('#confirmModal').classList.contains('hidden')) modal('confirmModal', false);
+      else if (!$('#syncModal').classList.contains('hidden')) modal('syncModal', false);
+      else if (!$('#summaryModal').classList.contains('hidden')) modal('summaryModal', false);
+      else if (!$('#kpiDetailModal').classList.contains('hidden')) modal('kpiDetailModal', false);
+      else if (!$('#reservationModal').classList.contains('hidden')) modal('reservationModal', false);
+    });
+
+    $('#loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      load(true, 'Entrando...');
+      $('#loginError').textContent = '';
+      try {
+        const d = await api('login', { user: $('#loginUser').value, pass: $('#loginPass').value });
+        Object.assign(S, { token: d.token, user: d.user, role: d.role });
+        saveSession();
+        await enter();
+      } catch (x) {
+        $('#loginError').textContent = x.message;
+      } finally {
+        load(false);
+      }
+    });
+
+    $$('.nav button').forEach(b => {
+      b.addEventListener('click', () => switchPage(b.dataset.page));
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      try { await api('logout'); } catch (_) {}
+      logoutLocal();
+    });
+
+    $('#refreshBtn').addEventListener('click', async () => {
+      load(true, 'Atualizando...');
+      try {
+        await refresh();
+        toast('Lista atualizada.');
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    $('#syncBtn').addEventListener('click', async () => {
+      load(true, 'Atualizando RESER_DATA...');
+      try {
+        const d = await api('sync');
+        $('#syncSummary').innerHTML = [
+          ['Novas', d.created],
+          ['Atualizadas', d.updated],
+          ['Sem alterações', d.unchanged],
+          ['Total MB24', d.totalSource]
+        ].map(x => `<div><small>${x[0]}</small><b style="font-size:28px">${num(x[1])}</b></div>`).join('');
+        modal('syncModal', true);
+        await refresh();
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    // Filtros Reservas
+    const debouncedMain = debounce(() => { S.mainPage = 1; renderReservations(); });
+    $('#search').addEventListener('input', debouncedMain);
+    ['resDateStart', 'resDateEnd', 'statusFilter', 'typeFilter', 'separatorFilter', 'loadFilter'].forEach(id => {
+      $('#' + id).addEventListener('change', () => { S.mainPage = 1; renderReservations(); });
+    });
+    $('#clearFilters').addEventListener('click', () => {
+      $('#search').value = '';
+      $('#resDateStart').value = '';
+      $('#resDateEnd').value = '';
+      $('#statusFilter').value = '';
+      $('#typeFilter').value = '';
+      $('#separatorFilter').value = '';
+      $('#loadFilter').value = '';
+      S.mainPage = 1;
+      renderReservations();
+    });
+
+    $$('th.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (S.sortBy === key) S.sortDir = S.sortDir === 'asc' ? 'desc' : 'asc';
+        else { S.sortBy = key; S.sortDir = 'asc'; }
+        S.mainPage = 1;
+        renderReservations();
+      });
+    });
+
+    $('#exportCsvBtn').addEventListener('click', exportFilteredCsv);
+
+    $('#mySearch').addEventListener('input', debounce(renderMine));
+    $('#clearMy').addEventListener('click', () => { $('#mySearch').value = ''; renderMine(); });
+
+    $('#openSearch').addEventListener('input', debounce(renderOpen));
+    $('#openTypeFilter').addEventListener('change', renderOpen);
+    $('#openSepFilter').addEventListener('change', renderOpen);
+    $('#clearOpen').addEventListener('click', () => {
+      $('#openSearch').value = '';
+      $('#openTypeFilter').value = '';
+      $('#openSepFilter').value = '';
+      renderOpen();
+    });
+
+    $('#histSearch').addEventListener('input', debounce(() => { S.histPage = 1; renderHistory(); }));
+    $('#histStatusFilter').addEventListener('change', () => { S.histPage = 1; renderHistory(); });
+    $('#clearHist').addEventListener('click', () => {
+      $('#histSearch').value = '';
+      $('#histStatusFilter').value = '';
+      S.histPage = 1;
+      renderHistory();
+    });
+
+    // Barra de filtros Indicadores
+    $$('.pill[data-period]').forEach(p => {
+      p.addEventListener('click', () => applyQuickPeriod(p.dataset.period));
+    });
+    ['kpiStart', 'kpiEnd'].forEach(id => {
+      $('#' + id).addEventListener('change', () => {
+        $$('.pill[data-period]').forEach(p => p.classList.remove('active'));
+        renderIndicators();
+      });
+    });
+    ['kpiType', 'kpiSep', 'kpiModel', 'kpiReq', 'kpiStatus'].forEach(id => {
+      $('#' + id).addEventListener('change', renderIndicators);
+    });
+    $('#clearKpiFilters').addEventListener('click', () => {
+      $('#kpiType').value = '';
+      $('#kpiSep').value = '';
+      $('#kpiModel').value = '';
+      $('#kpiReq').value = '';
+      $('#kpiStatus').value = '';
+      applyQuickPeriod('all');
+    });
+
+    // Modais e Formularios
+    $$('input[name="tipo"]').forEach(x => x.addEventListener('change', updateTypeUI));
+    $('#closeResModal').addEventListener('click', () => modal('reservationModal', false));
+    $('#cancelResModal').addEventListener('click', () => modal('reservationModal', false));
+    $('#openFichaFromFormBtn').addEventListener('click', () => {
+      if (!S.selected) return;
+      modal('reservationModal', false);
+      openSummaryModal(S.selected, true);
+    });
+    $('#closeSummaryModal').addEventListener('click', () => modal('summaryModal', false));
+    $('#doneSummaryModal').addEventListener('click', () => modal('summaryModal', false));
+    $('#fichaPrintBtn').addEventListener('click', () => window.print());
+    window.addEventListener('scroll', () => {
+      $('#scrollTopBtn').classList.toggle('hidden', window.scrollY < 360);
+    });
+    $('#scrollTopBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    $('#closeKpiDetailModal').addEventListener('click', () => modal('kpiDetailModal', false));
+    $('#doneKpiDetailModal').addEventListener('click', () => modal('kpiDetailModal', false));
+    $('#fichaBackEditBtn').addEventListener('click', () => {
+      if (!S.selected) return;
+      modal('summaryModal', false);
+      openReservationForm(S.selected);
+    });
+    $('#fichaReopenBtn').addEventListener('click', () => {
+      if (!S.selected) return;
+      askConfirm('Deseja realmente reabrir esta reserva? Ela voltará para o status PENDENTE.', async () => {
+        load(true, 'Reabrindo...');
+        try {
+          const d = await api('reopen_reservation', { reserva: S.selected.reserva });
+          modal('summaryModal', false);
+          toast(d.message);
+          await refresh();
+        } catch (x) {
+          toast(x.message, true);
+        } finally {
+          load(false);
+        }
+      });
+    });
+    $('#closeSyncModal').addEventListener('click', () => modal('syncModal', false));
+    $('#doneSyncModal').addEventListener('click', () => modal('syncModal', false));
+    $('#closeConfirmModal').addEventListener('click', () => modal('confirmModal', false));
+    $('#confirmCancelBtn').addEventListener('click', () => modal('confirmModal', false));
+    $('#confirmOkBtn').addEventListener('click', () => {
+      modal('confirmModal', false);
+      if (S.confirmHandler) S.confirmHandler();
+    });
+
+    $('#assignBtn').addEventListener('click', async () => {
+      const tipo = $('input[name="tipo"]:checked')?.value || '';
+      const sep = $('#separatorInput').value;
+      if (tipo !== 'PARAQUEDA') {
+        toast('Selecione PARAQUEDA para atribuir.', true);
+        return;
+      }
+      load(true, 'Atribuindo reserva...');
+      try {
+        const d = await api('assign_reservation', { reserva: $('#editReserva').value, tipo, separador: sep });
+        modal('reservationModal', false);
+        toast(d.message);
+        await refresh();
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    $('#finishForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const tipo = $('input[name="tipo"]:checked')?.value || '';
+      const msg = S.role === 'SEPARADOR' ? 'Enviando para confirmação...' : 'Finalizando reserva...';
+      load(true, msg);
+      try {
+        const d = await api('save_reservation', {
+          reserva: $('#editReserva').value,
+          tipo,
+          modelo: $('#modelInput').value,
+          dataEntrega: $('#deliveryDate').value,
+          separador: $('#separatorInput').value,
+          recebedor: $('#receiverInput').value,
+          observacao: $('#noteInput').value
+        });
+        modal('reservationModal', false);
+        toast(d.message);
+        await refresh();
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    $('#reopenBtn').addEventListener('click', () => {
+      askConfirm('Deseja realmente reabrir esta reserva? Ela voltará para o status PENDENTE.', async () => {
+        load(true, 'Reabrindo...');
+        try {
+          const d = await api('reopen_reservation', { reserva: $('#editReserva').value });
+          modal('reservationModal', false);
+          toast(d.message);
+          await refresh();
+        } catch (x) {
+          toast(x.message, true);
+        } finally {
+          load(false);
+        }
+      });
+    });
+
+    $('#slaForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      load(true, 'Salvando prazos...');
+      try {
+        const d = await api('save_sla', {
+          kit: $('#slaKitInput').value,
+          paraqueda: $('#slaParaInput').value
+        });
+        S.sla = d.sla || S.sla;
+        toast(d.message);
+        await refresh();
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    $('#passwordForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      load(true, 'Alterando senha...');
+      try {
+        const d = await api('change_password', {
+          currentPassword: $('#currentPass').value,
+          newPassword: $('#newPass').value,
+          confirmPassword: $('#confirmPass').value
+        });
+        toast(d.message);
+        setTimeout(logoutLocal, 1100);
+      } catch (x) {
+        toast(x.message, true);
+      } finally {
+        load(false);
+      }
+    });
+
+    restoreSession();
+    if (S.token) enter();
+  </script>
+</body>
+</html>

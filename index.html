@@ -1096,28 +1096,70 @@
     @media (max-width: 760px) {
       .login { grid-template-columns: 1fr; }
       .hero { display: none; }
-      .login-side { min-height: 100vh; }
-      .wrap { width: calc(100% - 18px); }
-      .top { flex-wrap: wrap; padding: 9px 0; }
-      .nav { order: 3; width: 100%; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .nav button { font-size: 12px; padding: 8px 6px; justify-content: center; }
+      .login-side { min-height: 100vh; padding: 16px; }
+      .login-card { padding: 26px 20px; }
+      .wrap { width: calc(100% - 20px); }
+      .top { flex-wrap: wrap; padding: 10px 0 8px; gap: 8px; min-height: auto; }
+      .title { font-size: 15px; }
+      .head-btn { padding: 7px 10px; font-size: 12px; }
+      .nav {
+        order: 3;
+        width: 100%;
+        margin: 2px 0 0;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav button { flex: 0 0 auto; font-size: 12.5px; padding: 8px 12px; background: #ffffff0d; }
+      .nav button.active { background: #ffffff24; }
       .user { display: none; }
-      .kpis, .kpis.kpis-5 { grid-template-columns: repeat(2, 1fr); }
-      .filters { grid-template-columns: 1fr 1fr; }
+      main { padding: 16px 0 64px; }
+      .page-head { margin-bottom: 14px; }
+      .page-head h1 { font-size: 22px; }
+      .kpis, .kpis.kpis-5 { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+      .kpi { padding: 13px 14px; }
+      .kpi b { font-size: 22px; }
+      .panel, .filter-bar { padding: 14px; border-radius: 14px; }
+      .filters, .ind-filters { grid-template-columns: 1fr 1fr !important; gap: 10px; }
       .filters .search { grid-column: span 2; }
-      .ind-filters { grid-template-columns: 1fr 1fr; }
-      .summary { grid-template-columns: repeat(2, 1fr); }
-      .ficha-grid, .ficha-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
-      .form-grid { grid-template-columns: 1fr; }
+      .filters > button, .ind-filters > button { grid-column: 1 / -1; width: 100%; }
+      .toolbar-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .toolbar-actions { justify-content: space-between; }
+      .toolbar-actions .btn { flex: 1; text-align: center; }
+      .pager { justify-content: center; }
+      .chart { min-height: 310px; padding: 14px; }
+      .chart-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .chart-wrap { min-height: 230px; }
+      .summary { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .ficha-grid, .ficha-grid.cols-4 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .ficha-head, .modal-head { padding: 14px 16px; }
+      .ficha-head-title { font-size: 15px; }
+      .form-grid { grid-template-columns: 1fr !important; }
       .wide { grid-column: auto; }
+      .modal { padding: 6px; }
+      .modal-card { max-height: 96vh; border-radius: 16px; }
       .modal-body { padding: 14px; }
+      .modal-body .table-box table { min-width: 540px; }
+      .modal-actions { flex-direction: column; align-items: stretch; }
+      .modal-actions .btn { width: 100%; text-align: center; }
       .table-box.mobile { border: 0; overflow: visible; }
-      .mobile table { min-width: 0; }
+      .mobile table { min-width: 0 !important; }
       .mobile thead { display: none; }
       .mobile table, .mobile tbody, .mobile tr, .mobile td { display: block; width: 100%; }
-      .mobile tr { border: 1px solid var(--line); border-radius: 13px; margin-bottom: 10px; padding: 10px; background: #fff; }
-      .mobile td { border: 0; padding: 5px; display: flex; justify-content: space-between; text-align: right; gap: 10px; }
-      .mobile td:before { content: attr(data-label); font-weight: 800; color: var(--muted); text-align: left; }
+      .mobile tr { border: 1px solid var(--line); border-radius: 13px; margin-bottom: 10px; padding: 10px 12px; background: #fff; box-shadow: 0 2px 8px #0f172a08; }
+      .mobile td { border: 0; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; text-align: right; gap: 10px; font-size: 13px; }
+      .mobile td:before { content: attr(data-label); font-weight: 800; color: var(--muted); text-align: left; font-size: 12px; }
+      .mobile td:last-child { padding-top: 8px; margin-top: 4px; border-top: 1px dashed var(--line); justify-content: flex-end; }
+      .mobile td:last-child:before { display: none; }
+      .mobile td:last-child .link { width: 100%; text-align: center; padding: 9px 12px; }
+      .scroll-top-btn { right: 12px; bottom: 14px; padding: 9px 13px; font-size: 12px; }
+      .toast-area { left: 12px; right: 12px; bottom: 14px; }
+      .toast { max-width: none; }
       .tip-text { position: fixed; left: 12px !important; right: 12px !important; bottom: 20px !important; top: auto !important; transform: none !important; width: auto; max-width: none; }
       .tip-text:after { display: none; }
     }
@@ -2904,7 +2946,7 @@
             toggleCrossFilter('kpiType', tpDefs[els[0].index].key);
           },
           plugins: {
-            legend: { position: 'right', labels: { usePointStyle: true, padding: 14, font: { size: 12, weight: '600' } } },
+            legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { usePointStyle: true, padding: 12, font: { size: 11, weight: '600' } } },
             centerText: { value: num(rows.length), label: 'RESERVAS', color: '#0b2342' }
           }
         }
@@ -3007,7 +3049,7 @@
             openKpiDetail(b.label, `Prazo configurado: KIT ${S.sla.KIT}d • PARAQUEDA ${S.sla.PARAQUEDA}d.`, b.list);
           },
           plugins: {
-            legend: { position: 'right', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
+            legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { usePointStyle: true, padding: 10, font: { size: 11 } } },
             centerText: {
               value: totalFinSla ? num(slaRatePct, 1) + '%' : '—',
               label: 'NO PRAZO (SLA)',

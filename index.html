@@ -509,7 +509,8 @@
     th {
       background: #f8fafc;
       padding: 12px;
-      text-align: left;
+      text-align: center;
+      font-weight: 800;
       color: #475569;
       font-size: 12px;
       text-transform: uppercase;
@@ -526,7 +527,8 @@
       vertical-align: middle;
     }
 
-    tbody tr:hover { background: #f8fbff; }
+    .table-box tbody tr:nth-child(even) { background: #f0f6fc; }
+    .table-box tbody tr:hover { background: #e5f0fb; }
 
     .mono {
       font-family: Consolas, ui-monospace, monospace;
@@ -1163,6 +1165,110 @@
       .tip-text { position: fixed; left: 12px !important; right: 12px !important; bottom: 20px !important; top: auto !important; transform: none !important; width: auto; max-width: none; }
       .tip-text:after { display: none; }
     }
+    /* Vista previa e impresión de la reserva. Las medidas corresponden al área útil del A4. */
+    #reservationPrintModal { z-index: 120; }
+    #reservationPrintModal .modal-card { width: min(1220px, 100%); }
+    .rp-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; padding: 14px 20px;
+    }
+    .rp-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .rp-controls .btn { padding: 8px 12px; font-size: 13px; }
+    .rp-preview-viewport {
+      overflow: auto; max-height: min(68vh, 760px); background: #dce5ef;
+      padding: 14px; border-top: 1px solid var(--line);
+    }
+    .rp-preview-frame { position: relative; width: min(100%, 277mm); margin: 0 auto; }
+    .rp-preview-frame.rp-zoomed { width: 277mm; }
+    .rp-preview-frame > .rp-sheet {
+      position: absolute; top: 0; left: 0; transform-origin: top left;
+      background: #fff; box-shadow: 0 2px 12px #0b23422b;
+    }
+    .rp-preview-note { margin: 0; padding: 0 20px 12px; color: var(--muted); font-size: 13px; }
+    .rp-warning { color: #92400e; font-weight: 700; }
+    #reservationPrintDocument {
+      position: absolute; left: -100000px; top: 0; width: 277mm;
+      visibility: hidden; pointer-events: none;
+    }
+    .rp-sheet {
+      width: 277mm; height: 188mm; display: flex; flex-direction: column;
+      color: #10243b; background: #fff; font-family: Arial, sans-serif;
+      font-size: 10.5pt; line-height: 1.18; box-sizing: border-box;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .rp-sheet > * { flex-shrink: 0; }
+    .rp-brand {
+      display: flex; justify-content: space-between; align-items: center; gap: 4mm;
+      min-height: 11mm; padding: 1mm 2mm; border-bottom: .7mm solid #0b2342;
+    }
+    .rp-brand strong { color: #0b2342; font-size: 16pt; letter-spacing: .2pt; }
+    .rp-brand span { color: #344b65; font-size: 10pt; font-weight: 700; }
+    .rp-meta {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 1.5mm; border: .25mm solid #c2d2e2;
+    }
+    .rp-meta-field { min-width: 0; min-height: 8mm; padding: 1mm 2mm; border: .15mm solid #d6e1ec; }
+    .rp-meta-field span { display: block; color: #445d78; font-size: 8pt; font-weight: 700; }
+    .rp-meta-field strong { display: block; font-size: 11pt; overflow-wrap: anywhere; }
+    .rp-sheet .rp-table {
+      width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
+      margin-top: 2.5mm; color: #10243b;
+    }
+    .rp-sheet .rp-table th {
+      height: 8mm; padding: 1mm 1.5mm; border: .2mm solid #0b2342;
+      background: #0b2342; color: #fff; text-align: center; font-size: 9.5pt;
+      font-weight: 700; white-space: normal; text-transform: uppercase;
+    }
+    .rp-sheet .rp-table td {
+      height: 13mm; padding: 1mm 2mm; border: .2mm solid #c2d2e2;
+      font-size: 10.5pt; line-height: 1.18; vertical-align: middle; overflow-wrap: anywhere;
+    }
+    .rp-sheet .rp-table tbody tr:nth-child(odd) { background: #fff; }
+    .rp-sheet .rp-table tbody tr:nth-child(even) { background: #eaf2fa; }
+    .rp-sheet .rp-table .rp-center { text-align: center; }
+    .rp-sheet .rp-table .rp-quantity { text-align: center; font-weight: 700; font-size: 11.5pt; }
+    .rp-sheet .rp-table .rp-code { font-weight: 700; }
+    .rp-sheet.rp-compact .rp-table td { padding: .6mm 1.5mm; font-size: 9pt; }
+    .rp-sheet.rp-compact .rp-table .rp-quantity { font-size: 10pt; }
+    .rp-sheet-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 3mm;
+      margin-top: auto; min-height: 7mm; padding: 1mm 2mm;
+      border-top: .4mm solid #0b2342; color: #344b65; font-size: 9pt; font-weight: 700;
+    }
+    @page { size: A4 landscape; margin: 9mm 10mm; }
+    @media print {
+      body.rp-printing { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body.rp-printing > *:not(#reservationPrintDocument) { display: none !important; }
+      body.rp-printing #reservationPrintDocument {
+        display: block !important; position: static !important; width: 100% !important;
+        visibility: visible !important; pointer-events: auto;
+      }
+      body.rp-printing .rp-sheet {
+        width: 100%; height: 188mm; margin: 0; box-shadow: none;
+        break-after: page; page-break-after: always; break-inside: avoid;
+      }
+      body.rp-printing .rp-sheet:last-child { break-after: auto; page-break-after: auto; }
+      .rp-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .rp-table thead { display: table-header-group; }
+    }
+    .reservation-head-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .reservation-head-actions .btn, .item-actions .btn { padding: 8px 12px; font-size: 13px; }
+    .item-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .item-actions .btn { padding: 6px 9px; font-size: 12px; }
+    .item-adjusted { display: block; color: #1d4ed8; font-size: 11px; font-weight: 700; }
+    .item-conflict { display: block; color: #92400e; font-size: 11px; font-weight: 700; }
+    .local-adjustments { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .local-adjustments h3 { margin: 0 0 8px; font-size: 15px; }
+    .local-adjustment-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px; }
+    .local-adjustment-row:nth-child(even) { background: #f0f6fc; }
+    #localActionModal { z-index: 130; }
+    #localActionModal .modal-card { width: min(520px, 100%); }
+    #localActionContext { overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .reservation-head-actions { gap: 5px; }
+      .reservation-head-actions .btn { padding: 7px 9px; font-size: 12px; }
+      .modal-head { flex-wrap: wrap; gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -1214,6 +1320,7 @@
           <button id="myNav" class="tip hidden" data-page="minhas" type="button">Minhas pendentes <span id="myBadge" class="nav-badge hidden">0</span><span class="tip-text">Exibe suas reservas PARAQUEDA pendentes de entrega.</span></button>
           <button id="openNav" class="tip hidden" data-page="abertas" type="button">Reservas abertas<span class="tip-text">Mostra todas as reservas pendentes ou aguardando confirmação para acompanhamento da equipe.</span></button>
           <button id="histNav" class="tip hidden" data-page="historico" type="button">Histórico<span class="tip-text">Mostra suas entregas enviadas e finalizadas.</span></button>
+          <button id="deletedNav" class="tip hidden" data-page="excluidas" type="button">Reservas excluídas <span id="deletedBadge" class="nav-badge hidden">0</span><span class="tip-text">Consulte e reabra reservas excluídas da operação.</span></button>
           <button id="kpiNav" class="tip" data-page="indicadores" type="button">Indicadores<span class="tip-text">Apresenta KPIs, prazos e gráficos consolidados.</span></button>
           <button id="accNav" class="tip" data-page="conta" type="button">Minha conta<span class="tip-text">Permite consultar a permissão, alterar senha e configurar prazos.</span></button>
         </nav>
@@ -1408,6 +1515,19 @@
           </div>
         </section>
 
+        <!-- ADMIN: RESERVAS EXCLUÍDAS -->
+        <section id="page-excluidas" class="page hidden">
+          <div class="page-head"><div><h1>Reservas excluídas</h1><p>Consulte o motivo da exclusão e reabra uma reserva como pendente.</p></div></div>
+          <div class="panel">
+            <div class="filters"><div class="search"><label for="deletedSearch">Buscar reserva</label><input id="deletedSearch" class="input" placeholder="Reserva, criador ou motivo"></div></div>
+            <div class="toolbar-row"><div id="deletedCount" class="count"></div></div>
+            <div class="table-box mobile"><table>
+              <thead><tr><th>Reserva</th><th>Movimento</th><th>Criado por (SAP)</th><th>Estado anterior</th><th>Motivo</th><th>Excluída por</th><th>Data</th><th>Ação</th></tr></thead>
+              <tbody id="deletedRows"></tbody>
+            </table></div>
+          </div>
+        </section>
+
         <!-- ADMIN: INDICADORES -->
         <section id="page-indicadores" class="page hidden">
           <div class="page-head">
@@ -1597,7 +1717,9 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="modalTitle">Reserva</h2>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div class="reservation-head-actions">
+          <button id="formPrintBtn" type="button" class="btn primary">Imprimir reserva</button>
+          <button id="formDeleteBtn" type="button" class="btn danger hidden">Excluir reserva</button>
           <button class="btn secondary" id="openFichaFromFormBtn" type="button" style="padding:8px 12px;font-size:12px">Ver ficha</button>
           <button class="close tip" id="closeResModal" type="button" aria-label="Fechar">×<span class="tip-text">Fecha esta janela sem salvar alterações.</span></button>
         </div>
@@ -1612,10 +1734,11 @@
         </div>
         <div class="table-box">
           <table>
-            <thead><tr><th style="width:42px">✔</th><th>Item</th><th>Material</th><th>Descrição</th><th>Quantidade</th><th>UM</th></tr></thead>
+              <thead><tr><th style="width:42px">✔</th><th>Item</th><th>Material</th><th>Descrição</th><th>Quantidade</th><th>UM</th><th id="itemActionsHead" class="hidden">Ações</th></tr></thead>
             <tbody id="itemRows"></tbody>
           </table>
         </div>
+        <div id="formAdjustments" class="local-adjustments hidden"></div>
 
         <h3 style="margin-top:20px">Controle da entrega</h3>
         <form id="finishForm">
@@ -1671,7 +1794,11 @@
           <span id="fichaNumPill" class="ficha-pill-white">-</span>
           <span id="fichaTypePill" class="ficha-pill-blue">-</span>
         </div>
-        <button class="ficha-close" id="closeSummaryModal" type="button" aria-label="Fechar">×</button>
+        <div class="reservation-head-actions">
+          <button id="fichaPrintBtn" type="button" class="btn primary">Imprimir reserva</button>
+          <button id="fichaDeleteBtn" type="button" class="btn danger hidden">Excluir reserva</button>
+          <button class="ficha-close" id="closeSummaryModal" type="button" aria-label="Fechar">×</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="ficha-top">
@@ -1690,17 +1817,17 @@
           <h4 style="margin:0 0 8px;font-size:13px;color:var(--navy)">Materiais da reserva</h4>
           <div class="table-box">
             <table style="min-width:520px">
-              <thead><tr><th>Item</th><th>Material</th><th>Descrição</th><th>Qtd.</th><th>UM</th></tr></thead>
+              <thead><tr><th>Item</th><th>Material</th><th>Descrição</th><th>Qtd.</th><th>UM</th><th id="fichaItemActionsHead" class="hidden">Ações</th></tr></thead>
               <tbody id="fichaItemRows"></tbody>
             </table>
           </div>
         </div>
+        <div id="fichaAdjustments" class="local-adjustments hidden"></div>
         <div class="ficha-foot">
           <span id="fichaFootLeft">-</span>
           <span id="fichaFootRight">-</span>
         </div>
         <div class="modal-actions" style="margin-top:14px;padding-top:14px">
-          <button id="fichaPrintBtn" type="button" class="btn secondary">Imprimir / PDF</button>
           <button id="fichaReopenBtn" type="button" class="btn danger hidden">Reabrir reserva</button>
           <button id="fichaBackEditBtn" type="button" class="btn primary hidden">Ir para ação</button>
           <button id="doneSummaryModal" type="button" class="btn secondary">Fechar</button>
@@ -1708,6 +1835,43 @@
       </div>
     </div>
   </div>
+
+  <!-- Operações administrativas locais -->
+  <div id="localActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="localActionTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h2 id="localActionTitle">Alterar reserva</h2><button id="localActionClose" class="close" type="button" aria-label="Fechar">×</button></div>
+      <form id="localActionForm" class="modal-body">
+        <p id="localActionContext" class="info-banner"></p>
+        <div id="localQuantityField" class="field hidden"><label for="localQuantity">Quantidade operacional</label><input id="localQuantity" class="input" type="number" min="0" step="any"></div>
+        <div id="localReasonField" class="field"><label for="localReason">Motivo</label><textarea id="localReason" class="input" rows="3" maxlength="1000" placeholder="Descreva o motivo da alteração"></textarea></div>
+        <div class="modal-actions"><button id="localActionCancel" class="btn secondary" type="button">Cancelar</button><button id="localActionSubmit" class="btn primary" type="submit">Confirmar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pré-visualização da impressão da reserva -->
+  <div id="reservationPrintModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rpDialogTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="rpDialogTitle">Imprimir reserva</h2>
+        <button id="rpCloseBtn" class="close" type="button" aria-label="Fechar pré-visualização">×</button>
+      </div>
+      <div class="rp-toolbar">
+        <div class="rp-controls">
+          <button id="rpPrevBtn" class="btn secondary" type="button">Anterior</button>
+          <span id="rpPageLabel" class="count" aria-live="polite"></span>
+          <button id="rpNextBtn" class="btn secondary" type="button">Próxima</button>
+          <button id="rpZoomBtn" class="btn secondary" type="button" aria-pressed="false">Ampliar</button>
+        </div>
+        <button id="rpPrintBtn" class="btn primary" type="button">Imprimir / PDF</button>
+      </div>
+      <p id="rpPreviewNote" class="rp-preview-note" aria-live="polite"></p>
+      <div class="rp-preview-viewport" id="rpPreviewViewport">
+        <div class="rp-preview-frame" id="rpPreviewFrame"></div>
+      </div>
+    </div>
+  </div>
+  <div id="reservationPrintDocument" aria-hidden="true"></div>
 
   <!-- MODAL FICHA DE DETALHE DO KPI -->
   <div id="kpiDetailModal" class="modal hidden" role="dialog" aria-modal="true">
@@ -1807,6 +1971,7 @@
       user: '',
       role: '',
       rows: [],
+      deleted: [],
       mine: [],
       options: {},
       sla: { KIT: 2, PARAQUEDA: 2 },
@@ -2016,6 +2181,7 @@
       S.user = '';
       S.role = '';
       S.rows = [];
+      S.deleted = [];
       S.mine = [];
       $('#loginPass').value = '';
       $('#currentPass').value = '';
@@ -2038,6 +2204,7 @@
 
     function configureRoleUI() {
       const isSep = S.role === 'SEPARADOR';
+      const isAdmin = S.role === 'ADMIN';
       $('#resNav').classList.toggle('hidden', isSep);
       $('#kpiNav').classList.toggle('hidden', isSep);
       $('#syncBtn').classList.toggle('hidden', isSep);
@@ -2045,6 +2212,7 @@
       $('#myNav').classList.remove('hidden');
       $('#openNav').classList.remove('hidden');
       $('#histNav').classList.toggle('hidden', !isSep);
+      $('#deletedNav').classList.toggle('hidden', !isAdmin);
       $('#refreshBtn').classList.toggle('hidden', !isSep);
       $('#slaForm').classList.toggle('hidden', isSep);
 
@@ -2085,6 +2253,7 @@
       S.user = d.user || S.user;
       S.role = d.role || S.role;
       S.rows = d.reservations || [];
+      S.deleted = d.reservasExcluidas || [];
       S.mine = (d.minhasReservas && d.minhasReservas.length)
         ? d.minhasReservas
         : S.rows.filter(r => r.tipo === 'PARAQUEDA' && r.separador === S.user);
@@ -2101,6 +2270,7 @@
       renderMine();
       renderOpen();
       renderHistory();
+      renderDeletedReservations();
       if (S.activePage === 'indicadores') renderIndicators();
       $('#updatedAt').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR');
     }
@@ -2515,6 +2685,67 @@
     }
 
     /* ================= MODAL RESERVA & FICHA RESUMO ================= */
+    function renderDeletedReservations() {
+      const q = $('#deletedSearch').value.trim().toUpperCase();
+      const rows = S.deleted.filter(r => !q || [r.reserva, r.criadoPor, r.exclusao?.motivo, r.exclusao?.usuario].join(' ').toUpperCase().includes(q));
+      $('#deletedCount').textContent = `${rows.length} reserva${rows.length === 1 ? '' : 's'} excluída${rows.length === 1 ? '' : 's'}`;
+      $('#deletedBadge').textContent = S.deleted.length;
+      $('#deletedBadge').classList.toggle('hidden', !S.deleted.length);
+      $('#deletedRows').innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td data-label="Reserva" class="mono">${esc(r.reserva)}</td>
+          <td data-label="Movimento">${esc(r.tipoMovimento || '—')}</td>
+          <td data-label="Criado por">${esc(r.criadoPor || '—')}</td>
+          <td data-label="Estado anterior">${esc(r.exclusao?.statusAnterior || r.status || '—')}</td>
+          <td data-label="Motivo">${esc(r.exclusao?.motivo || '—')}</td>
+          <td data-label="Excluída por">${esc(r.exclusao?.usuario || '—')}</td>
+          <td data-label="Data">${esc(r.exclusao?.data || '—')}</td>
+          <td data-label="Ação"><button class="btn secondary" type="button" data-reopen-deleted="${esc(r.reserva)}">Reabrir</button></td>
+        </tr>`).join('') : '<tr><td colspan="8" class="empty">Nenhuma reserva excluída encontrada.</td></tr>';
+    }
+
+    function itemActionButtons(i) {
+      return `<div class="item-actions">
+        <button class="btn secondary" type="button" data-local-item="quantity" data-item-id="${esc(i.item)}">Editar qtd.</button>
+        <button class="btn danger" type="button" data-local-item="exclude" data-item-id="${esc(i.item)}">Excluir</button>
+      </div>`;
+    }
+
+    function renderMaterialTables(r) {
+      const admin = S.role === 'ADMIN';
+      const items = r.itens || [];
+      const quantity = i => `${esc(printQuantity(i.quantidade))}${i.ajustado ? `<span class="item-adjusted">SAP ${esc(printQuantity(i.quantidadeSap))}</span>` : ''}${i.conflitoAjuste ? '<span class="item-conflict">MB24 alterada · revisar</span>' : ''}`;
+      $('#itemActionsHead').classList.toggle('hidden', !admin);
+      $('#fichaItemActionsHead').classList.toggle('hidden', !admin);
+      $('#itemRows').innerHTML = items.length ? items.map(i => `
+        <tr class="pick-row ${S.pickedItems[i.item] ? 'checked' : ''}" data-item-row="${esc(i.item)}">
+          <td><input type="checkbox" class="pick-check" data-pick="${esc(i.item)}" aria-label="Conferir item ${esc(i.item)}" ${S.pickedItems[i.item] ? 'checked' : ''}></td>
+          <td>${esc(i.item)}</td><td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
+          <td>${esc(i.descricao)}</td><td>${quantity(i)}</td><td>${esc(i.unidade)}</td>
+          ${admin ? `<td>${itemActionButtons(i)}</td>` : ''}
+        </tr>`).join('') : `<tr><td colspan="${admin ? 7 : 6}" class="empty">${r.qtdItensExcluidos ? 'Todos os itens foram excluídos da separação.' : 'Itens não disponíveis na carga atual.'}</td></tr>`;
+      $('#fichaItemsWrap').classList.toggle('hidden', !items.length);
+      $('#fichaItemRows').innerHTML = items.map(i => `
+        <tr><td>${esc(i.item)}</td><td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
+          <td>${esc(i.descricao)}</td><td>${quantity(i)}</td><td>${esc(i.unidade)}</td>${admin ? `<td>${itemActionButtons(i)}</td>` : ''}
+        </tr>`).join('');
+      const adjustments = admin ? (r.ajustesItens || []) : [];
+      const html = adjustments.length ? `<h3>Ajustes e itens excluídos</h3>${adjustments.map(a => `
+        <div class="local-adjustment-row"><div><b>Item ${esc(a.item)} · ${esc(a.material)}</b>
+          <div>${esc(a.excluido ? 'Excluído' : 'Ajuste local')} · ${esc(a.motivo || '—')}</div>
+          ${!a.presenteNaCargaAtual ? '<span class="item-conflict">Fora da carga MB24 atual</span>' : ''}
+          ${a.conflito ? '<span class="item-conflict">A origem MB24 mudou · revisar ajuste</span>' : ''}
+        </div><div class="item-actions">
+          ${a.excluido ? `<button class="btn secondary" type="button" data-local-item="restore" data-item-id="${esc(a.item)}">Restaurar item</button>` : ''}
+          <button class="btn secondary" type="button" data-local-item="reset" data-item-id="${esc(a.item)}">Voltar à MB24</button>
+        </div></div>`).join('')}` : '';
+      ['#formAdjustments', '#fichaAdjustments'].forEach(id => {
+        $(id).innerHTML = html;
+        $(id).classList.toggle('hidden', !adjustments.length);
+      });
+      updatePickProgress();
+    }
+
     function updatePickProgress() {
       const items = S.selected?.itens || [];
       const prog = $('#pickProgress');
@@ -2559,7 +2790,7 @@
         ['Tempo atendimento', leadLabel],
         ['Separador', r.separador || 'Aguardando'],
         ['Recebedor', r.recebedor || '—'],
-        ['Solicitante SAP', r.criadoPor || '—'],
+        ['Criado por (SAP)', r.criadoPor || '—'],
         ['Tipo movimento', r.tipoMovimento || '—'],
         ['Qtd. itens', num(r.qtdItensSeparados)],
         ['Carga MB24', r.presenteNaCargaAtual ? 'Carga atual' : 'Histórico']
@@ -2568,27 +2799,264 @@
       $('#fichaGrid').innerHTML = cardsData.map(x => `<div class="ficha-box"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
       $('#fichaObsText').textContent = r.observacao ? r.observacao : 'Sem observações registradas.';
 
-      const items = r.itens || [];
-      $('#fichaItemsWrap').classList.toggle('hidden', !items.length);
-      $('#fichaItemRows').innerHTML = items.map(i => `
-        <tr>
-          <td>${esc(i.item)}</td>
-          <td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
-          <td>${esc(i.descricao)}</td>
-          <td>${num(i.quantidade, 3)}</td>
-          <td>${esc(i.unidade)}</td>
-        </tr>
-      `).join('');
+      renderMaterialTables(r);
 
       $('#fichaFootLeft').textContent = `Solicitado por: ${r.criadoPor || '—'}`;
       const shortReq = r.requestId ? ` • #${r.requestId.slice(0, 8)}` : '';
       $('#fichaFootRight').textContent = `${r.reserva}${shortReq}`;
 
       const admin = S.role === 'ADMIN';
+      $('#fichaDeleteBtn').classList.toggle('hidden', !admin);
       const canReopen = admin && (r.status === 'FINALIZADO' || r.status === STATUS_AWAITING);
       $('#fichaReopenBtn').classList.toggle('hidden', !canReopen);
       $('#fichaBackEditBtn').classList.toggle('hidden', !fromForm);
       modal('summaryModal', true);
+    }
+
+    /* Impressão da reserva */
+    const reservationPrintState = { page: 0, pages: 0, total: 0, zoom: false, overflow: false, conflict: false, returnFocus: null };
+    const PRINT_ITEMS_PER_PAGE = 10;
+    const printQuantityFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 12 });
+
+    function printQuantity(value) {
+      if (value == null || value === '') return '—';
+      const n = Number(value);
+      return Number.isFinite(n) ? printQuantityFormat.format(n) : String(value);
+    }
+
+    function reservationPrintPage(r, items, page, pageCount, total) {
+      const first = page * PRINT_ITEMS_PER_PAGE + 1;
+      const last = first + items.length - 1;
+      const meta = [
+        ['Reserva', r.reserva],
+        ['Movimento SAP', r.tipoMovimento],
+        ['Tipo', r.tipo],
+        ['Estado', r.status],
+        ['Data de necessidade', fmtDate(r.dataSolicitada)],
+        ['Separador', r.separador],
+        ['Criado por (SAP)', r.criadoPor],
+        ['Posições', total]
+      ];
+      return `<section class="rp-sheet" aria-label="Página ${page + 1} de ${pageCount}">
+        <div class="rp-brand"><strong>BEMATECH / ELGIN</strong><span>RESERVAS SAP MM</span></div>
+        <div class="rp-meta">${meta.map(([label, value]) => `
+          <div class="rp-meta-field"><span>${esc(label.toUpperCase())}</span><strong>${esc(value || '—')}</strong></div>
+        `).join('')}</div>
+        <table class="rp-table" aria-label="Materiais da reserva">
+          <colgroup><col style="width:8%"><col style="width:16%"><col style="width:48%"><col style="width:19%"><col style="width:9%"></colgroup>
+          <thead><tr><th scope="col">Item</th><th scope="col">Material</th><th scope="col">Descrição</th><th scope="col">Qtd. a separar</th><th scope="col">UM</th></tr></thead>
+          <tbody>${items.map(i => `<tr>
+            <td class="rp-center rp-code">${esc(i.item || '—')}</td>
+            <td class="rp-center rp-code">${esc(i.material || '—')}</td>
+            <td>${esc(i.descricao || '—')}</td>
+            <td class="rp-quantity">${esc(printQuantity(i.quantidade))}${i.ajustado ? '*' : ''}</td>
+            <td class="rp-center">${esc(i.unidade || '—')}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+        <div class="rp-sheet-footer"><span>Posições ${first}–${last} de ${total}${(r.itens || []).some(i => i.ajustado) ? ' · * Quantidade ajustada' : ''}${r.temConflitosAjuste ? ' · Revisar alterações MB24' : ''}</span><span>Página ${page + 1} de ${pageCount}</span></div>
+      </section>`;
+    }
+
+    function checkReservationPrintLayout() {
+      const sheets = [...$('#reservationPrintDocument').querySelectorAll('.rp-sheet')];
+      const overflows = sheet => {
+        const footer = sheet.querySelector('.rp-sheet-footer').getBoundingClientRect();
+        return footer.bottom > sheet.getBoundingClientRect().bottom + 1;
+      };
+      sheets.forEach(sheet => {
+        if (overflows(sheet)) sheet.classList.add('rp-compact');
+      });
+      return sheets.some(overflows);
+    }
+
+    function scaleReservationPrintPreview() {
+      const frame = $('#rpPreviewFrame');
+      const sheet = frame.querySelector('.rp-sheet');
+      if (!sheet || $('#reservationPrintModal').classList.contains('hidden')) return;
+      const viewport = $('#rpPreviewViewport');
+      const style = getComputedStyle(viewport);
+      const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const heightBudget = Math.min(window.innerHeight * .68, 760) - verticalPadding;
+      const widthBudget = viewport.clientWidth - horizontalPadding;
+      const scale = reservationPrintState.zoom ? 1 : Math.min(
+        1, widthBudget / sheet.offsetWidth, heightBudget / sheet.offsetHeight
+      );
+      sheet.style.transform = `scale(${scale})`;
+      frame.style.width = `${sheet.offsetWidth * scale}px`;
+      frame.style.height = `${sheet.offsetHeight * scale}px`;
+    }
+
+    function renderReservationPrintPreview() {
+      const p = reservationPrintState;
+      const frame = $('#rpPreviewFrame');
+      frame.replaceChildren();
+      frame.classList.toggle('rp-zoomed', p.zoom);
+      $('#rpZoomBtn').textContent = p.zoom ? 'Ajustar à tela' : 'Ampliar';
+      $('#rpZoomBtn').setAttribute('aria-pressed', String(p.zoom));
+      $('#rpPrevBtn').disabled = p.page === 0 || !p.pages;
+      $('#rpNextBtn').disabled = p.page >= p.pages - 1 || !p.pages;
+      $('#rpZoomBtn').disabled = !p.pages;
+      $('#rpPrintBtn').disabled = !p.pages || p.overflow;
+      $('#rpPageLabel').textContent = p.pages ? `Página ${p.page + 1} de ${p.pages}` : 'Sem materiais';
+      const note = $('#rpPreviewNote');
+      note.classList.toggle('rp-warning', p.overflow || p.conflict || !p.pages);
+      note.textContent = !p.pages
+        ? 'Esta reserva não possui materiais disponíveis na carga MB24 atual.'
+        : p.overflow
+          ? 'Há texto muito extenso para caber em 10 linhas por página. Revise a descrição antes de imprimir.'
+          : p.conflict
+            ? 'A carga MB24 mudou após um ajuste. Revise os itens antes de imprimir.'
+            : `A4 horizontal · 10 itens por página · ${p.total} ${p.total === 1 ? 'item' : 'itens'}`;
+      if (p.pages) {
+        const source = $('#reservationPrintDocument').children[p.page];
+        if (source) frame.appendChild(source.cloneNode(true));
+      } else {
+        frame.style.width = '';
+        frame.style.height = '0px';
+      }
+      scaleReservationPrintPreview();
+    }
+
+    function openReservationPrint(r) {
+      if (!r) return;
+      r = S.rows.find(row => row.reserva === r.reserva) || r;
+      const items = Array.isArray(r.itens) ? r.itens : [];
+      const p = reservationPrintState;
+      p.returnFocus = document.activeElement;
+      p.page = 0;
+      p.total = items.length;
+      p.pages = Math.ceil(items.length / PRINT_ITEMS_PER_PAGE);
+      p.zoom = false;
+      p.conflict = !!r.temConflitosAjuste;
+      const root = $('#reservationPrintDocument');
+      root.innerHTML = Array.from({ length: p.pages }, (_, page) =>
+        reservationPrintPage(r, items.slice(page * PRINT_ITEMS_PER_PAGE, (page + 1) * PRINT_ITEMS_PER_PAGE), page, p.pages, p.total)
+      ).join('');
+      p.overflow = checkReservationPrintLayout();
+      modal('reservationPrintModal', true);
+      renderReservationPrintPreview();
+      requestAnimationFrame(scaleReservationPrintPreview);
+      $('#rpCloseBtn').focus();
+    }
+
+    function closeReservationPrint() {
+      modal('reservationPrintModal', false);
+      document.body.classList.remove('rp-printing');
+      $('#reservationPrintDocument').replaceChildren();
+      $('#rpPreviewFrame').replaceChildren();
+      const target = reservationPrintState.returnFocus;
+      if (target && target.isConnected && typeof target.focus === 'function') target.focus();
+    }
+
+    let localAction = null;
+
+    function showLocalAction(action, title, context, options = {}) {
+      localAction = action;
+      $('#localActionTitle').textContent = title;
+      $('#localActionContext').textContent = context;
+      $('#localQuantityField').classList.toggle('hidden', !options.quantity);
+      $('#localQuantity').disabled = !options.quantity;
+      $('#localQuantity').required = !!options.quantity;
+      $('#localQuantity').value = options.quantity ? String(options.value ?? '') : '';
+      $('#localReasonField').classList.toggle('hidden', !!options.noReason);
+      $('#localReason').disabled = !!options.noReason;
+      $('#localReason').required = !options.noReason;
+      $('#localReason').value = '';
+      $('#localActionSubmit').textContent = options.button || 'Confirmar';
+      modal('localActionModal', true);
+      (options.quantity ? $('#localQuantity') : options.noReason ? $('#localActionSubmit') : $('#localReason')).focus();
+    }
+
+    function openItemAction(operation, itemId) {
+      if (S.role !== 'ADMIN' || !S.selected) return;
+      const r = S.selected;
+      const item = (r.itens || []).find(i => i.item === itemId);
+      const adjustment = (r.ajustesItens || []).find(i => i.item === itemId);
+      const record = ['restore', 'reset'].includes(operation) ? adjustment : item;
+      if (!record) return;
+      const action = {
+        action: 'adjust_item', operation, reserva: r.reserva, item: itemId,
+        versao: operation === 'restore' || operation === 'reset' ? (adjustment.versao || '') : (item.ajusteVersao || '')
+      };
+      if (item) action.origem = { material: item.material, unidade: item.unidade, quantidade: item.quantidadeSap ?? item.quantidade };
+      const prefix = `Reserva ${r.reserva} · Item ${itemId} · Material ${record.material || '—'}. `;
+      const finalNote = r.status === 'FINALIZADO' ? ' Esta reserva está finalizada. A alteração será registrada na auditoria.' : '';
+      if (operation === 'quantity') {
+        showLocalAction(action, 'Editar quantidade', prefix + `Quantidade SAP ${printQuantity(item.quantidadeSap ?? item.quantidade)} ${item.unidade || ''}.` + finalNote,
+          { quantity: true, value: item.quantidade, button: 'Salvar quantidade' });
+      } else if (operation === 'exclude') {
+        showLocalAction(action, 'Excluir item', prefix + 'O item sairá da lista operacional e poderá ser restaurado. A MB24 será preservada.' + finalNote,
+          { button: 'Excluir item' });
+      } else if (operation === 'restore') {
+        showLocalAction(action, 'Restaurar item', prefix + 'O item voltará à lista se estiver presente na MB24.' + finalNote,
+          { button: 'Restaurar item' });
+      } else if (operation === 'reset') {
+        showLocalAction(action, 'Voltar à MB24', prefix + 'O ajuste local será removido e o item seguirá a carga atual da MB24.' + finalNote,
+          { button: 'Remover ajuste' });
+      }
+    }
+
+    function openDeleteReservation() {
+      if (S.role !== 'ADMIN' || !S.selected) return;
+      const r = S.selected;
+      showLocalAction({ action: 'delete_reservation', reserva: r.reserva }, 'Excluir reserva',
+        `Reserva ${r.reserva} · ${r.status}. A reserva sairá da operação e ficará disponível em Reservas excluídas. A MB24 será preservada.`,
+        { button: 'Excluir reserva' });
+    }
+
+    function openDeletedReservation(reserva) {
+      if (S.role !== 'ADMIN') return;
+      const r = S.deleted.find(x => x.reserva === reserva);
+      if (!r) return;
+      showLocalAction({ action: 'restore_reservation', reserva, versao: r.exclusao?.versao || '' }, 'Reabrir reserva',
+        `A reserva ${reserva} voltará como PENDENTE. A data de entrega e o recebedor serão limpos.`,
+        { noReason: true, button: 'Reabrir reserva' });
+    }
+
+    function closeLocalAction() {
+      modal('localActionModal', false);
+      localAction = null;
+    }
+
+    async function submitLocalAction(event) {
+      event.preventDefault();
+      if (!localAction) return;
+      const action = { ...localAction };
+      const reason = $('#localReason').value.trim();
+      if (action.action !== 'restore_reservation' && !reason) { $('#localReason').focus(); return; }
+      if (action.operation === 'quantity') {
+        const qty = Number($('#localQuantity').value);
+        if (!Number.isFinite(qty) || qty <= 0) { toast('Informe uma quantidade maior que zero.', true); return; }
+        action.quantidade = qty;
+      }
+      action.motivo = reason;
+      const selectedId = S.selected?.reserva;
+      load(true, 'Salvando alteração...');
+      try {
+        const d = await api(action.action, action);
+        closeLocalAction();
+        if (action.action === 'delete_reservation') {
+          modal('reservationModal', false); modal('summaryModal', false); S.selected = null;
+        }
+        try {
+          await refresh();
+          if (action.action === 'adjust_item') {
+            const latest = S.rows.find(r => r.reserva === selectedId);
+            if (latest) {
+              S.selected = latest;
+              if (!$('#summaryModal').classList.contains('hidden')) openSummaryModal(latest);
+              else { renderMaterialTables(latest); updatePickProgress(); }
+            }
+          }
+        } catch (_) {
+          toast('Alteração salva. Atualize a lista para ver os dados atuais.', true);
+          return;
+        }
+        toast(d.auditWarning || d.message, !!d.auditWarning);
+      } catch (x) {
+        toast(x.message, true);
+      } finally { load(false); }
     }
 
     function openReservation(reservaId) {
@@ -2615,26 +3083,15 @@
         ['Data solicitada', fmtDate(r.dataSolicitada)],
         ['Tipo', r.tipo || 'Não definido'],
         ['Modelo', r.modelo || '—'],
-        ['Solicitante SAP', r.criadoPor || '—'],
+        ['Criado por (SAP)', r.criadoPor || '—'],
         ['Movimento', r.tipoMovimento || '—'],
         ['Itens', r.qtdItensSeparados],
         ['Atribuição', r.separador || 'Aguardando'],
         ['Status', r.status]
       ].map(x => `<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('');
 
-      const items = r.itens || [];
-      $('#itemRows').innerHTML = items.length ? items.map(i => `
-        <tr class="pick-row" data-item-row="${esc(i.item)}">
-          <td><input type="checkbox" class="pick-check" data-pick="${esc(i.item)}" aria-label="Conferir item ${esc(i.item)}"></td>
-          <td>${esc(i.item)}</td>
-          <td class="mono">${esc(i.material)}<button class="copy-btn" type="button" data-copy="${esc(i.material)}">Copiar</button></td>
-          <td>${esc(i.descricao)}</td>
-          <td>${num(i.quantidade, 3)}</td>
-          <td>${esc(i.unidade)}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="6" class="empty">Itens não disponíveis na carga atual.</td></tr>';
-
-      updatePickProgress();
+      renderMaterialTables(r);
+      $('#formDeleteBtn').classList.toggle('hidden', S.role !== 'ADMIN');
 
       $$('input[name="tipo"]').forEach(x => x.checked = x.value === (r.tipo || r.tipoSugerido));
       $('#modelInput').value = r.modelo || r.modeloSugerido || '';
@@ -3227,6 +3684,16 @@
 
     /* ================= EVENTOS ================= */
     document.addEventListener('click', e => {
+      const itemAction = e.target.closest('[data-local-item]');
+      if (itemAction) {
+        openItemAction(itemAction.dataset.localItem, itemAction.dataset.itemId);
+        return;
+      }
+      const reopenDeleted = e.target.closest('[data-reopen-deleted]');
+      if (reopenDeleted) {
+        openDeletedReservation(reopenDeleted.dataset.reopenDeleted);
+        return;
+      }
       const tipBtn = e.target.closest('.tip-icon');
       $$('.tip.open').forEach(t => {
         if (!tipBtn || t !== tipBtn.closest('.tip')) t.classList.remove('open');
@@ -3309,7 +3776,9 @@
       }
       if (e.key !== 'Escape') return;
       $$('.tip.open').forEach(t => t.classList.remove('open'));
-      if (!$('#confirmModal').classList.contains('hidden')) modal('confirmModal', false);
+      if (!$('#localActionModal').classList.contains('hidden')) closeLocalAction();
+      else if (!$('#reservationPrintModal').classList.contains('hidden')) closeReservationPrint();
+      else if (!$('#confirmModal').classList.contains('hidden')) modal('confirmModal', false);
       else if (!$('#syncModal').classList.contains('hidden')) modal('syncModal', false);
       else if (!$('#summaryModal').classList.contains('hidden')) modal('summaryModal', false);
       else if (!$('#kpiDetailModal').classList.contains('hidden')) modal('kpiDetailModal', false);
@@ -3361,6 +3830,7 @@
           ['Novas', d.created],
           ['Atualizadas', d.updated],
           ['Sem alterações', d.unchanged],
+          ['Excluídas', d.skippedDeleted || 0],
           ['Total MB24', d.totalSource]
         ].map(x => `<div><small>${x[0]}</small><b style="font-size:28px">${num(x[1])}</b></div>`).join('');
         modal('syncModal', true);
@@ -3477,7 +3947,48 @@
     });
     $('#closeSummaryModal').addEventListener('click', () => modal('summaryModal', false));
     $('#doneSummaryModal').addEventListener('click', () => modal('summaryModal', false));
-    $('#fichaPrintBtn').addEventListener('click', () => window.print());
+    $('#fichaPrintBtn').addEventListener('click', () => openReservationPrint(S.selected));
+    $('#formPrintBtn').addEventListener('click', () => openReservationPrint(S.selected));
+    $('#fichaDeleteBtn').addEventListener('click', openDeleteReservation);
+    $('#formDeleteBtn').addEventListener('click', openDeleteReservation);
+    $('#localActionClose').addEventListener('click', closeLocalAction);
+    $('#localActionCancel').addEventListener('click', closeLocalAction);
+    $('#localActionForm').addEventListener('submit', submitLocalAction);
+    $('#deletedSearch').addEventListener('input', debounce(renderDeletedReservations));
+    $('#rpCloseBtn').addEventListener('click', closeReservationPrint);
+    $('#rpPrevBtn').addEventListener('click', () => {
+      if (reservationPrintState.page > 0) {
+        reservationPrintState.page--;
+        renderReservationPrintPreview();
+      }
+    });
+    $('#rpNextBtn').addEventListener('click', () => {
+      if (reservationPrintState.page + 1 < reservationPrintState.pages) {
+        reservationPrintState.page++;
+        renderReservationPrintPreview();
+      }
+    });
+    $('#rpZoomBtn').addEventListener('click', () => {
+      reservationPrintState.zoom = !reservationPrintState.zoom;
+      renderReservationPrintPreview();
+      $('#rpPreviewViewport').scrollTo(0, 0);
+    });
+    $('#rpPrintBtn').addEventListener('click', () => {
+      if (!reservationPrintState.pages || reservationPrintState.overflow) return;
+      document.body.classList.add('rp-printing');
+      try { window.print(); }
+      catch (err) {
+        document.body.classList.remove('rp-printing');
+        toast('Não foi possível abrir a impressão.', true);
+      }
+    });
+    window.addEventListener('beforeprint', () => {
+      if (!$('#reservationPrintModal').classList.contains('hidden') && reservationPrintState.pages && !reservationPrintState.overflow) {
+        document.body.classList.add('rp-printing');
+      }
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove('rp-printing'));
+    window.addEventListener('resize', scaleReservationPrintPreview);
     window.addEventListener('scroll', () => {
       $('#scrollTopBtn').classList.toggle('hidden', window.scrollY < 360);
     });

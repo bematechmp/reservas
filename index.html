@@ -1264,6 +1264,55 @@
     #localActionModal { z-index: 130; }
     #localActionModal .modal-card { width: min(520px, 100%); }
     #localActionContext { overflow-wrap: anywhere; }
+    .wa-pref { background:#f3f8ff; border:1px solid #c8d9ef; border-radius:12px; padding:13px 15px; margin-top:15px; }
+    .wa-pref label, #waReview { display:flex; align-items:flex-start; gap:9px; margin:0; line-height:1.45; }
+    .wa-pref input, #waReview input { flex:none; width:17px; height:17px; margin:1px 0 0; accent-color:#174fa5; }
+    .wa-pref small { display:block; margin:4px 0 0 26px; color:#425975; line-height:1.45; }
+    #waModal { z-index:135; }
+    #waModal .modal-card { width:min(536px,100%); }
+    #waRecipient { font-size:15px; font-weight:750; margin:0 0 9px; overflow-wrap:anywhere; }
+    #waNote { line-height:1.5; font-size:14px; margin:8px 0 16px; color:#415772; }
+    #waNote.wa-caution { background:#fff7e6; border-left:3px solid #b77918; padding:10px 13px; border-radius:5px; color:#704306; }
+    #waDraft { white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; line-height:1.6; padding:14px 16px; background:#f2f7fd; border:1px solid #d5e2f2; border-radius:12px; margin:14px 0; }
+    #waLaunch { text-decoration:none; background:#126345; color:white; }
+    #waLaunch[aria-disabled="true"] { opacity:.52; pointer-events:none; }
+    #waModal .modal-actions { align-items:stretch; }
+    #serverVersionInfo, #deploymentHint { line-height:1.5; overflow-wrap:anywhere; }
+    #deploymentHint { font-size:13px; color:#425975; }
+    #revisionNotice button { margin-left:8px; font-size:13px; padding:6px 9px; }
+    .revision-notice { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #f2c879; border-radius: 12px; background: #fff8e8; color: #754600; font-size: 14px; }
+    .material-search-form { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(120px, 1fr)); gap: 12px; align-items: end; }
+    .material-search-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .material-search-actions label { margin: 0; display: inline-flex; align-items: center; gap: 7px; }
+    .material-results { display: grid; gap: 12px; }
+    .material-result { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+    .material-result summary { cursor: pointer; padding: 16px 18px; }
+    .material-result summary::marker { color: var(--blue); }
+    .material-result-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; vertical-align: middle; }
+    .material-result-title strong { font-size: 19px; color: #102a49; }
+    .material-result-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0 16px; color: var(--muted); font-size: 13px; }
+    .material-match { margin: 10px 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .material-chip { border: 1px solid #c5d9f5; border-radius: 20px; background: #eff6ff; color: #17457d; font-weight: 700; font-size: 12px; padding: 5px 9px; overflow-wrap: anywhere; }
+    .material-result-body { padding: 16px 18px; border-top: 1px solid var(--line); }
+    .material-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .material-detail-grid div { background: #f3f7fc; border-radius: 8px; padding: 9px 11px; overflow-wrap: anywhere; }
+    .material-detail-grid small { display: block; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .material-result .match-row td { font-weight: 700; }
+    .material-result h3 { font-size: 15px; margin: 12px 0 8px; }
+    .material-help { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    #materialSearchCount { margin: 16px 0 10px; }
+    @media (min-width: 1101px) {
+      .top { gap: 10px; }
+      .nav { margin-left: 0; gap: 2px; }
+      .nav button { padding: 9px 8px; font-size: 13px; }
+    }
+    @media (min-width: 761px) and (max-width: 1100px) {
+      .top { flex-wrap: wrap; padding: 8px 0; gap: 7px; }
+      .nav { order: 3; width: 100%; margin-left: 0; }
+      .nav button { padding: 7px 10px; font-size: 13px; }
+    }
+    @media (max-width: 900px) { .material-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .material-search-form { grid-template-columns: 1fr; } }
     @media (max-width: 760px) {
       .reservation-head-actions { gap: 5px; }
       .reservation-head-actions .btn { padding: 7px 9px; font-size: 12px; }
@@ -1321,6 +1370,7 @@
           <button id="openNav" class="tip hidden" data-page="abertas" type="button">Reservas abertas<span class="tip-text">Mostra todas as reservas pendentes ou aguardando confirmação para acompanhamento da equipe.</span></button>
           <button id="histNav" class="tip hidden" data-page="historico" type="button">Histórico<span class="tip-text">Mostra suas entregas enviadas e finalizadas.</span></button>
           <button id="deletedNav" class="tip hidden" data-page="excluidas" type="button">Reservas excluídas <span id="deletedBadge" class="nav-badge hidden">0</span><span class="tip-text">Consulte e reabra reservas excluídas da operação.</span></button>
+          <button id="materialNav" class="tip" data-page="materiais" type="button">Consulta de materiais</button>
           <button id="kpiNav" class="tip" data-page="indicadores" type="button">Indicadores<span class="tip-text">Apresenta KPIs, prazos e gráficos consolidados.</span></button>
           <button id="accNav" class="tip" data-page="conta" type="button">Minha conta<span class="tip-text">Permite consultar a permissão, alterar senha e configurar prazos.</span></button>
         </nav>
@@ -1335,6 +1385,7 @@
 
     <main>
       <div class="wrap">
+        <div id="revisionNotice" class="revision-notice hidden" role="status"></div>
         <!-- ADMIN: RESERVAS -->
         <section id="page-reservas" class="page">
           <div class="page-head">
@@ -1528,6 +1579,30 @@
           </div>
         </section>
 
+        <!-- Consulta por item e material -->
+        <section id="page-materiais" class="page hidden">
+          <div class="page-head"><div><h1>Consulta de materiais</h1><p>Localize reservas por posição, código ou descrição do material e consulte os detalhes disponíveis.</p></div></div>
+          <div class="panel">
+            <form id="materialSearchForm">
+              <div class="material-search-form">
+                <div><label for="materialQuery">Item, código ou descrição</label><input id="materialQuery" class="input" maxlength="160" placeholder="Ex. 0010, 123456 ou parafuso" required></div>
+                <div><label for="materialStatus">Status</label><select id="materialStatus" class="input"><option value="">Todos</option><option>PENDENTE</option><option>AGUARDANDO CONFIRMAÇÃO</option><option>FINALIZADO</option></select></div>
+                <div><label for="materialFrom">Solicitada desde</label><input id="materialFrom" class="input" type="date"></div>
+                <div><label for="materialTo">Até</label><input id="materialTo" class="input" type="date"></div>
+              </div>
+              <div class="material-search-actions">
+                <button class="btn primary" type="submit">Pesquisar</button>
+                <button id="materialClear" class="btn secondary" type="button">Limpar</button>
+                <label id="materialDeletedOption" class="hidden"><input id="materialIncludeDeleted" type="checkbox"> Incluir reservas excluídas</label>
+              </div>
+            </form>
+            <p class="material-help">A consulta usa a carga MB24 atual e os itens registrados nas sincronizações anteriores. Reservas antigas sem itens registrados não podem ser localizadas por material.</p>
+          </div>
+          <div id="materialSearchCount" class="count" role="status" aria-live="polite">Informe um item ou material para pesquisar.</div>
+          <div id="materialResults" class="material-results"></div>
+          <div id="materialPager" class="pager"></div>
+        </section>
+
         <!-- ADMIN: INDICADORES -->
         <section id="page-indicadores" class="page hidden">
           <div class="page-head">
@@ -1684,6 +1759,12 @@
                 <h2 id="accountUser">-</h2>
                 <p>Permissão: <b id="accountRole">-</b></p>
               </div>
+              <div style="border-top:1px solid var(--line);padding-top:14px">
+                <h3 style="margin:0 0 8px">Versão da aplicação</h3>
+                <p id="serverVersionInfo" role="status">Aguardando dados do servidor.</p>
+                <p id="deploymentHint"></p>
+                <button id="checkBackend" type="button" class="btn secondary">Verificar conexão</button>
+              </div>
               <form id="slaForm" class="hidden" style="border-top:1px solid var(--line);padding-top:18px">
                 <h3 style="margin:0 0 12px">Prazos de separação (SLA) <span class="tip"><button class="tip-icon" type="button">?</button><span class="tip-text">Define o prazo máximo em dias para separar reservas KIT e PARAQUEDA antes de ficarem em atraso.</span></span></h3>
                 <div class="form-grid" style="grid-template-columns:1fr 1fr">
@@ -1773,6 +1854,10 @@
               <textarea id="noteInput" class="input" placeholder="Observação opcional"></textarea>
             </div>
           </div>
+          <div id="waOption" class="wa-pref hidden">
+            <label for="waNotify"><input type="checkbox" id="waNotify" checked><span id="waLabel">Preparar aviso por WhatsApp</span></label>
+            <small id="waHelp"></small>
+          </div>
           <div class="modal-actions">
             <button id="reopenBtn" type="button" class="btn danger tip hidden">Reabrir reserva<span class="tip-text">Exclusivo para ADMIN. Retorna o status para PENDENTE e remove a entrega.</span></button>
             <button id="assignSelfBtn" type="button" class="btn secondary tip hidden">Atribuir a mim<span class="tip-text">Atribui esta reserva PARAQUEDA ao seu usuário administrador.</span></button>
@@ -1836,6 +1921,23 @@
     </div>
   </div>
 
+  <div id="waModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h2 id="waTitle">Reserva atribuída</h2><button id="waClose" class="close" type="button" aria-label="Fechar">×</button></div>
+      <div class="modal-body">
+        <p id="waRecipient"></p>
+        <p id="waNote" role="status"></p>
+        <div id="waDraft" class="hidden" aria-label="Mensagem para o separador"></div>
+        <label id="waReview" class="hidden"><input type="checkbox" id="waReviewed">Conferi o número compartilhado e o destinatário.</label>
+        <div class="modal-actions">
+          <button type="button" id="waDismiss" class="btn secondary">Fechar</button>
+          <button type="button" id="waCopy" class="btn secondary">Copiar mensagem</button>
+          <a id="waLaunch" class="btn" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Operações administrativas locais -->
   <div id="localActionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="localActionTitle">
     <div class="modal-card">
@@ -1844,6 +1946,7 @@
         <p id="localActionContext" class="info-banner"></p>
         <div id="localQuantityField" class="field hidden"><label for="localQuantity">Quantidade operacional</label><input id="localQuantity" class="input" type="number" min="0" step="any"></div>
         <div id="localReasonField" class="field"><label for="localReason">Motivo</label><textarea id="localReason" class="input" rows="3" maxlength="1000" placeholder="Descreva o motivo da alteração"></textarea></div>
+        <div id="localConfirmField" class="field hidden"><label for="localConfirm">Senha de <span id="deleteAdmin"></span></label><input id="localConfirm" class="input" type="password" autocomplete="off" disabled></div>
         <div class="modal-actions"><button id="localActionCancel" class="btn secondary" type="button">Cancelar</button><button id="localActionSubmit" class="btn primary" type="submit">Confirmar</button></div>
       </form>
     </div>
@@ -1959,6 +2062,7 @@
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbwMGrAfjcNgHs0JAA_VfpZG-qtC5hhtrWwwZ5q65OQqlHTQHpP9VyjnwHMw3K_r6ozT/exec';
     const KEY = 'reservas_sap_session_v4';
+    const APP_REVISION = 'reservas-4';
     const STATUS_AWAITING = 'AGUARDANDO CONFIRMAÇÃO';
     const PAGE_SIZE = 50;
     const AUTO_REFRESH_MS = 90000;
@@ -1972,6 +2076,8 @@
       role: '',
       rows: [],
       deleted: [],
+      capabilities: [],
+      waMode: 'MANUAL',
       mine: [],
       options: {},
       sla: { KIT: 2, PARAQUEDA: 2 },
@@ -1988,10 +2094,11 @@
       autoTimer: null,
       confirmHandler: null
     };
+    const materialSearch = { request: 0, criteria: null, page: 1, pages: 1 };
 
     /* ================= UTILITARIOS & API ================= */
     async function api(action, payload = {}) {
-      const body = { action, ...payload };
+      const body = { ...payload, action };
       if (S.token) body.token = S.token;
       const r = await fetch(API_URL, {
         method: 'POST',
@@ -2008,6 +2115,10 @@
       }
       if (d.status !== 'ok') {
         if (['SESSION_EXPIRED', 'SESSION_REQUIRED'].includes(d.code)) logoutLocal();
+        if ((d.code === 'INVALID_ACTION' || /acao invalida/i.test(String(d.message || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) &&
+            ['delete_reservation', 'restore_reservation', 'adjust_item', 'search_material'].includes(action)) {
+          throw new Error('O servidor não reconhece esta operação. Em Minha conta, confira a versão do servidor e atualize a implementação do reservas.gs usada por esta página.');
+        }
         throw new Error(d.message || 'Erro no servidor.');
       }
       return d;
@@ -2176,6 +2287,13 @@
 
     function logoutLocal() {
       stopAutoRefresh();
+      closeWhatsAppNotice();
+      closeLocalAction();
+      $$('.modal').forEach(x => x.classList.add('hidden'));
+      S.selected = null;
+      S.capabilities = [];
+      S.waMode = 'MANUAL';
+      clearMaterialSearch(false);
       try { localStorage.removeItem(KEY); } catch (_) {}
       S.token = '';
       S.user = '';
@@ -2213,6 +2331,8 @@
       $('#openNav').classList.remove('hidden');
       $('#histNav').classList.toggle('hidden', !isSep);
       $('#deletedNav').classList.toggle('hidden', !isAdmin);
+      $('#materialDeletedOption').classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) $('#materialIncludeDeleted').checked = false;
       $('#refreshBtn').classList.toggle('hidden', !isSep);
       $('#slaForm').classList.toggle('hidden', isSep);
 
@@ -2249,11 +2369,43 @@
       applyData(await api('read'));
     }
 
+    async function checkBackend() {
+      load(true, 'Verificando a implantação...');
+      try {
+        await refresh();
+        toast($('#serverVersionInfo').textContent, !$('#revisionNotice').classList.contains('hidden'));
+      } catch (err) { toast(err.message, true); }
+      finally { load(false); }
+    }
+    $('#checkBackend').addEventListener('click', checkBackend);
+
     function applyData(d) {
       S.user = d.user || S.user;
       S.role = d.role || S.role;
       S.rows = d.reservations || [];
       S.deleted = d.reservasExcluidas || [];
+      const capabilities = Array.isArray(d.capabilities) ? d.capabilities
+        : d.appRevision === 'reservas-3' ? ['delete_reservation', 'restore_reservation', 'adjust_item', 'search_material'] : null;
+      S.capabilities = capabilities || [];
+      S.waMode = d.whatsappMode === 'API' ? 'API' : 'MANUAL';
+      const canDelete = capabilities ? capabilities.includes('delete_reservation') && capabilities.includes('admin_delete_password') : null;
+      const canSearch = capabilities ? capabilities.includes('search_material') : null;
+      const serverVersion = d.appRevision || 'não informada';
+      const supportText = value => value === null ? 'não informado' : value ? 'disponível' : 'indisponível';
+      $('#serverVersionInfo').textContent = 'Página ' + APP_REVISION + ' · Servidor ' + serverVersion +
+        ' · Exclusão ' + supportText(canDelete) + ' · Consulta de materiais ' + supportText(canSearch) +
+        (S.role === 'ADMIN' ? ' · WhatsApp ' + (S.capabilities.includes('whatsapp_assignment') ? (S.waMode === 'API' ? 'via API' : 'manual') : 'indisponível') : '') + '.';
+      const suffix = new URL(API_URL).pathname.split('/').filter(Boolean).slice(-2)[0].slice(-10);
+      $('#deploymentHint').textContent = 'ID da implantação em uso com final ' + suffix + '. Compare com a URL /exec no Apps Script.';
+      const notice = $('#revisionNotice');
+      notice.classList.toggle('hidden', S.role !== 'ADMIN' || (canDelete && canSearch && S.capabilities.includes('whatsapp_assignment')));
+      notice.textContent = 'Servidor ' + serverVersion + '. Atualize o Apps Script da implantação com final ' + suffix + ' para usar a exclusão com senha e os avisos por WhatsApp.';
+      const verify = document.createElement('button');
+      verify.type = 'button';
+      verify.className = 'btn secondary';
+      verify.textContent = 'Verificar novamente';
+      verify.addEventListener('click', checkBackend);
+      notice.append(verify);
       S.mine = (d.minhasReservas && d.minhasReservas.length)
         ? d.minhasReservas
         : S.rows.filter(r => r.tipo === 'PARAQUEDA' && r.separador === S.user);
@@ -2685,6 +2837,96 @@
     }
 
     /* ================= MODAL RESERVA & FICHA RESUMO ================= */
+    function renderMaterialResults(data) {
+      const root = $('#materialResults');
+      const rows = data.reservations || [];
+      $('#materialSearchCount').textContent = data.total
+        ? num(data.total) + ' reserva' + (data.total === 1 ? '' : 's') + ' encontrada' + (data.total === 1 ? '' : 's') + ' · Consulta em ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        : 'Nenhuma reserva encontrada para esta busca.';
+      root.innerHTML = rows.map(r => {
+        const matches = (r.itens || []).filter(i => i.corresponde);
+        const chips = matches.slice(0, 5).map(i =>
+          '<span class="material-chip">Item ' + esc(i.item) + ' · ' + esc(i.material) + '</span>'
+        ).join('') + (matches.length > 5 ? '<span class="material-chip">+' + num(matches.length - 5) + '</span>' : '');
+        const fields = [
+          ['Data solicitada', fmtDate(r.dataSolicitada)], ['Data de entrega', fmtDate(r.dataEntrega)],
+          ['Movimento SAP', r.tipoMovimento], ['Criado por (SAP)', r.criadoPor],
+          ['Tipo', r.tipo], ['Modelo', r.modelo], ['Separador', r.separador],
+          ['Recebedor', r.recebedor], ['Atualizado em', r.atualizadoEm],
+          ['Origem da reserva', r.presenteNaCargaAtual ? 'MB24 atual' : 'Histórico registrado'],
+          ['Observações', r.observacao]
+        ];
+        const details = fields.map(([label, value]) =>
+          '<div><small>' + esc(label) + '</small><b>' + esc(value || '—') + '</b></div>'
+        ).join('');
+        const items = (r.itens || []).map(i =>
+          '<tr class="' + (i.corresponde ? 'match-row' : '') + '">' +
+          '<td data-label="Item">' + esc(i.item) + '</td>' +
+          '<td data-label="Material">' + esc(i.material) + '</td>' +
+          '<td data-label="Descrição">' + esc(i.descricao || '—') + '</td>' +
+          '<td data-label="Qtd. SAP">' + esc(printQuantity(i.quantidade)) + ' ' + esc(i.unidade || '') + '</td>' +
+          '<td data-label="Qtd. operacional">' + (i.excluidoOperacao ? 'Excluído' : esc(printQuantity(i.quantidadeOperativa)) + ' ' + esc(i.unidade || '')) + '</td>' +
+          '<td data-label="Origem">' + esc(i.fonte) + '</td></tr>'
+        ).join('');
+        return '<details class="material-result"><summary>' +
+          '<span class="material-result-title"><strong>Reserva ' + esc(r.reserva) + '</strong>' +
+          '<span class="badge ' + statusClass(r.status) + '">' + esc(r.status || '—') + '</span>' +
+          (r.excluida ? '<span class="material-chip">Reserva excluída</span>' : '') + '</span>' +
+          '<div class="material-result-meta"><span>Solicitada ' + esc(fmtDate(r.dataSolicitada)) + '</span>' +
+          '<span>Movimento ' + esc(r.tipoMovimento || '—') + '</span><span>Criado por ' + esc(r.criadoPor || '—') + '</span></div>' +
+          '<div class="material-match">' + chips + '</div></summary>' +
+          '<div class="material-result-body"><div class="material-detail-grid">' + details + '</div>' +
+          '<h3>Itens disponíveis · ' + num(matches.length) + ' correspondência(s)</h3>' +
+          '<div class="table-box mobile"><table><thead><tr><th>Item</th><th>Material</th><th>Descrição</th><th>Qtd. SAP</th><th>Qtd. operacional</th><th>Origem</th></tr></thead><tbody>' +
+          items + '</tbody></table></div><p class="material-help">Os itens que correspondem à busca aparecem em negrito. O histórico conserva a última carga registrada de cada material e posição.</p></div></details>';
+      }).join('');
+      const pager = $('#materialPager');
+      pager.innerHTML = data.pages > 1
+        ? '<div class="count">Página ' + num(data.page) + ' de ' + num(data.pages) + '</div>' +
+          '<div class="pager-btns"><button class="btn secondary" type="button" data-material-page="' + (data.page - 1) + '" ' + (data.page <= 1 ? 'disabled' : '') + '>Anterior</button>' +
+          '<button class="btn secondary" type="button" data-material-page="' + (data.page + 1) + '" ' + (data.page >= data.pages ? 'disabled' : '') + '>Próxima</button></div>'
+        : '';
+    }
+
+    async function runMaterialSearch(page = 1, newCriteria = false) {
+      if (newCriteria) {
+        const query = $('#materialQuery').value.trim();
+        const from = $('#materialFrom').value;
+        const to = $('#materialTo').value;
+        if (!query) { $('#materialQuery').focus(); return; }
+        if (from && to && from > to) { toast('A data inicial deve ser anterior à data final.', true); return; }
+        materialSearch.criteria = { query, from, to, status: $('#materialStatus').value,
+          includeDeleted: S.role === 'ADMIN' && $('#materialIncludeDeleted').checked };
+      }
+      if (!materialSearch.criteria) return;
+      const request = ++materialSearch.request;
+      $('#materialSearchCount').textContent = 'Consultando materiais...';
+      $('#materialResults').replaceChildren();
+      $('#materialPager').replaceChildren();
+      try {
+        const data = await api('search_material', { ...materialSearch.criteria, page });
+        if (request !== materialSearch.request) return;
+        materialSearch.page = data.page;
+        materialSearch.pages = data.pages;
+        renderMaterialResults(data);
+      } catch (x) {
+        if (request !== materialSearch.request) return;
+        $('#materialSearchCount').textContent = x.message;
+      }
+    }
+
+    function clearMaterialSearch(focus = true) {
+      ++materialSearch.request;
+      materialSearch.criteria = null;
+      materialSearch.page = 1;
+      materialSearch.pages = 1;
+      $('#materialSearchForm').reset();
+      $('#materialResults').replaceChildren();
+      $('#materialPager').replaceChildren();
+      $('#materialSearchCount').textContent = 'Informe um item ou material para pesquisar.';
+      if (focus) $('#materialQuery').focus();
+    }
+
     function renderDeletedReservations() {
       const q = $('#deletedSearch').value.trim().toUpperCase();
       const rows = S.deleted.filter(r => !q || [r.reserva, r.criadoPor, r.exclusao?.motivo, r.exclusao?.usuario].join(' ').toUpperCase().includes(q));
@@ -2963,6 +3205,14 @@
       $('#localReason').disabled = !!options.noReason;
       $('#localReason').required = !options.noReason;
       $('#localReason').value = '';
+      const confirmReservation = action.action === 'delete_reservation';
+      $('#deleteAdmin').textContent = confirmReservation ? S.user : '';
+      $('#localActionSubmit').classList.toggle('danger', confirmReservation);
+      $('#localActionSubmit').classList.toggle('primary', !confirmReservation);
+      $('#localConfirmField').classList.toggle('hidden', !confirmReservation);
+      $('#localConfirm').disabled = !confirmReservation;
+      $('#localConfirm').required = confirmReservation;
+      $('#localConfirm').value = '';
       $('#localActionSubmit').textContent = options.button || 'Confirmar';
       modal('localActionModal', true);
       (options.quantity ? $('#localQuantity') : options.noReason ? $('#localActionSubmit') : $('#localReason')).focus();
@@ -2999,6 +3249,10 @@
 
     function openDeleteReservation() {
       if (S.role !== 'ADMIN' || !S.selected) return;
+      if (!S.capabilities.includes('admin_delete_password') || !S.capabilities.includes('delete_reservation')) {
+        toast('A exclusão com senha exige o servidor reservas-4. Confira a implantação em Minha conta.', true);
+        return;
+      }
       const r = S.selected;
       showLocalAction({ action: 'delete_reservation', reserva: r.reserva }, 'Excluir reserva',
         `Reserva ${r.reserva} · ${r.status}. A reserva sairá da operação e ficará disponível em Reservas excluídas. A MB24 será preservada.`,
@@ -3016,15 +3270,23 @@
 
     function closeLocalAction() {
       modal('localActionModal', false);
+      $('#localConfirm').value = '';
+      $('#localConfirm').disabled = true;
       localAction = null;
     }
 
     async function submitLocalAction(event) {
       event.preventDefault();
-      if (!localAction) return;
+      if (!localAction || $('#localActionSubmit').disabled) return;
       const action = { ...localAction };
       const reason = $('#localReason').value.trim();
       if (action.action !== 'restore_reservation' && !reason) { $('#localReason').focus(); return; }
+      if (action.action === 'delete_reservation') {
+        if (!S.capabilities.includes('admin_delete_password')) { closeLocalAction(); return; }
+        action.adminPassword = $('#localConfirm').value;
+        $('#localConfirm').value = '';
+        if (!action.adminPassword.trim()) { $('#localConfirm').focus(); return; }
+      }
       if (action.operation === 'quantity') {
         const qty = Number($('#localQuantity').value);
         if (!Number.isFinite(qty) || qty <= 0) { toast('Informe uma quantidade maior que zero.', true); return; }
@@ -3032,6 +3294,7 @@
       }
       action.motivo = reason;
       const selectedId = S.selected?.reserva;
+      $('#localActionSubmit').disabled = true;
       load(true, 'Salvando alteração...');
       try {
         const d = await api(action.action, action);
@@ -3056,7 +3319,90 @@
         toast(d.auditWarning || d.message, !!d.auditWarning);
       } catch (x) {
         toast(x.message, true);
-      } finally { load(false); }
+      } finally {
+        delete action.adminPassword;
+        $('#localActionSubmit').disabled = false;
+        load(false);
+      }
+    }
+
+    let waPreview = null;
+    function closeWhatsAppNotice() {
+      modal('waModal', false);
+      waPreview = null;
+      $('#waLaunch').removeAttribute('href');
+      $('#waDraft').textContent = '';
+      $('#waRecipient').textContent = '';
+      $('#waReviewed').checked = false;
+    }
+
+    function updateWhatsAppLink() {
+      const ready = waPreview && /^\d{8,15}$/.test(waPreview.phone) &&
+        (!waPreview.shared || $('#waReviewed').checked);
+      const link = $('#waLaunch');
+      link.setAttribute('aria-disabled', String(!ready));
+      if (ready) link.href = 'https://wa.me/' + waPreview.phone + '?text=' + encodeURIComponent(waPreview.draft);
+      else link.removeAttribute('href');
+    }
+
+    function showWhatsAppNotice(result) {
+      closeWhatsAppNotice();
+      const w = result.whatsapp || { state: 'unavailable', note: 'O servidor não preparou o aviso. Confira a implantação em Minha conta.' };
+      const manual = w.state === 'manual' && !!w.draft && /^\d{8,15}$/.test(w.phone);
+      if (manual) waPreview = w;
+      $('#waTitle').textContent = result.changed === false ? 'Aviso de reserva' : 'Reserva atribuída';
+      const phone = manual ? w.phone.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '55 ($1) $2-$3') : '';
+      $('#waRecipient').textContent = 'Reserva ' + result.reserva + ' · ' + result.separador +
+        (manual ? ' · +' + phone : '');
+      $('#waNote').classList.toggle('wa-caution', !!w.shared || ['unknown', 'unavailable'].includes(w.state));
+      $('#waNote').textContent = w.note + (manual && !w.note.includes('pressione Enviar') ? ' Para concluir, pressione Enviar no WhatsApp.' : '');
+      $('#waDraft').textContent = manual ? w.draft : '';
+      ['#waDraft', '#waLaunch', '#waCopy'].forEach(id => $(id).classList.toggle('hidden', !manual));
+      $('#waReview').classList.toggle('hidden', !(manual && w.shared));
+      updateWhatsAppLink();
+      modal('waModal', true);
+      (manual && w.shared ? $('#waReviewed') : manual ? $('#waLaunch') : $('#waDismiss')).focus();
+    }
+
+    function updateWhatsAppOption() {
+      const r = S.selected;
+      const selected = $('#separatorInput').value;
+      const enabled = S.role === 'ADMIN' && r?.status === 'PENDENTE' &&
+        $('input[name="tipo"]:checked')?.value === 'PARAQUEDA';
+      $('#waOption').classList.toggle('hidden', !enabled);
+      if (!enabled) return;
+      const supported = S.capabilities.includes('whatsapp_assignment');
+      const automatic = S.waMode === 'API' && selected && selected !== S.user && selected !== r.separador;
+      $('#waNotify').disabled = !supported;
+      $('#waLabel').textContent = automatic ? 'Enviar aviso por WhatsApp ao atribuir' : 'Preparar aviso por WhatsApp';
+      $('#waHelp').textContent = !supported ? 'Atualize a implantação do Apps Script para habilitar o aviso.' :
+        automatic ? 'A API envia para o novo responsável autorizado. Confira o nome antes de atribuir.' :
+        'Após atribuir, revise a mensagem e pressione Enviar no WhatsApp. Finalizar a reserva não envia aviso.';
+    }
+
+    async function assignSelected(self) {
+      const tipo = $('input[name="tipo"]:checked')?.value;
+      const sep = self ? S.user : $('#separatorInput').value;
+      const id = $('#editReserva').value;
+      if (tipo !== 'PARAQUEDA' || !sep) { toast('Selecione PARAQUEDA e o separador.', true); return; }
+      if ($('#assignBtn').disabled) return;
+      const notify = !$('#waNotify').disabled && $('#waNotify').checked;
+      const automatic = notify && !self && S.waMode === 'API' && sep !== S.user && sep !== S.selected?.separador;
+      $('#assignBtn').disabled = $('#assignSelfBtn').disabled = true;
+      load(true, 'Atribuindo reserva...');
+      try {
+        const result = await api('assign_reservation', { reserva:id, tipo, separador:sep,
+          notificarWhatsApp:notify, envioAutomatico:automatic });
+        modal('reservationModal', false);
+        if (notify && S.role === 'ADMIN') showWhatsAppNotice(result);
+        else toast(result.message);
+        try { await refresh(); }
+        catch (_) { toast('Atribuição salva. Atualize a lista para conferir.', true); }
+      } catch (err) { toast(err.message, true); }
+      finally {
+        $('#assignBtn').disabled = $('#assignSelfBtn').disabled = false;
+        load(false);
+      }
     }
 
     function openReservation(reservaId) {
@@ -3075,6 +3421,7 @@
 
     function openReservationForm(r) {
       S.selected = r;
+      $('#waNotify').checked = true;
       S.pickedItems = {};
 
       $('#modalTitle').innerHTML = `Reserva ${esc(r.reserva)} <button class="copy-btn" type="button" data-copy="${esc(r.reserva)}">Copiar</button>`;
@@ -3147,6 +3494,7 @@
       $('#reopenBtn').classList.toggle('hidden', !(admin && (isFinal || isAwaiting)));
       $('#assignSelfBtn').classList.toggle('hidden', !(admin && isPending && t === 'PARAQUEDA' && r.separador !== S.user));
       $('#assignBtn').classList.toggle('hidden', !(admin && isPending && t === 'PARAQUEDA'));
+      updateWhatsAppOption();
       $('#finishBtn').classList.toggle('hidden', readOnly);
 
       if (sep) {
@@ -3776,7 +4124,8 @@
       }
       if (e.key !== 'Escape') return;
       $$('.tip.open').forEach(t => t.classList.remove('open'));
-      if (!$('#localActionModal').classList.contains('hidden')) closeLocalAction();
+      if (!$('#waModal').classList.contains('hidden')) closeWhatsAppNotice();
+      else if (!$('#localActionModal').classList.contains('hidden')) closeLocalAction();
       else if (!$('#reservationPrintModal').classList.contains('hidden')) closeReservationPrint();
       else if (!$('#confirmModal').classList.contains('hidden')) modal('confirmModal', false);
       else if (!$('#syncModal').classList.contains('hidden')) modal('syncModal', false);
@@ -3831,6 +4180,7 @@
           ['Atualizadas', d.updated],
           ['Sem alterações', d.unchanged],
           ['Excluídas', d.skippedDeleted || 0],
+          ['Itens registrados', d.historicalItems || 0],
           ['Total MB24', d.totalSource]
         ].map(x => `<div><small>${x[0]}</small><b style="font-size:28px">${num(x[1])}</b></div>`).join('');
         modal('syncModal', true);
@@ -3878,18 +4228,15 @@
     });
     $('#kpiDetailSearch').addEventListener('input', debounce(renderKpiDetailRows, 150));
     $('#kpiDetailExportBtn').addEventListener('click', () => exportCsvRows(currentKpiSubset, `detalhe_kpi_${todayIso()}.csv`));
-    $('#assignSelfBtn').addEventListener('click', async () => {
-      load(true, 'Atribuindo a você...');
-      try {
-        const d = await api('assign_reservation', { reserva: $('#editReserva').value, tipo: 'PARAQUEDA', separador: S.user });
-        modal('reservationModal', false);
-        toast(d.message);
-        await refresh();
-      } catch (x) {
-        toast(x.message, true);
-      } finally {
-        load(false);
-      }
+    $('#assignSelfBtn').addEventListener('click', () => assignSelected(true));
+    $('#separatorInput').addEventListener('change', updateWhatsAppOption);
+    $('#waClose').addEventListener('click', closeWhatsAppNotice);
+    $('#waDismiss').addEventListener('click', closeWhatsAppNotice);
+    $('#waReviewed').addEventListener('change', updateWhatsAppLink);
+    $('#waCopy').addEventListener('click', async () => {
+      if (!waPreview) return;
+      try { await navigator.clipboard.writeText(waPreview.draft); toast('Mensagem copiada.'); }
+      catch (_) { toast('Selecione e copie o texto da mensagem.', true); }
     });
 
     $('#mySearch').addEventListener('input', debounce(renderMine));
@@ -3955,6 +4302,15 @@
     $('#localActionCancel').addEventListener('click', closeLocalAction);
     $('#localActionForm').addEventListener('submit', submitLocalAction);
     $('#deletedSearch').addEventListener('input', debounce(renderDeletedReservations));
+    $('#materialSearchForm').addEventListener('submit', event => {
+      event.preventDefault();
+      runMaterialSearch(1, true);
+    });
+    $('#materialClear').addEventListener('click', () => clearMaterialSearch());
+    $('#materialPager').addEventListener('click', event => {
+      const button = event.target.closest('[data-material-page]');
+      if (button && !button.disabled) runMaterialSearch(Number(button.dataset.materialPage));
+    });
     $('#rpCloseBtn').addEventListener('click', closeReservationPrint);
     $('#rpPrevBtn').addEventListener('click', () => {
       if (reservationPrintState.page > 0) {
@@ -4025,25 +4381,7 @@
       if (S.confirmHandler) S.confirmHandler();
     });
 
-    $('#assignBtn').addEventListener('click', async () => {
-      const tipo = $('input[name="tipo"]:checked')?.value || '';
-      const sep = $('#separatorInput').value;
-      if (tipo !== 'PARAQUEDA') {
-        toast('Selecione PARAQUEDA para atribuir.', true);
-        return;
-      }
-      load(true, 'Atribuindo reserva...');
-      try {
-        const d = await api('assign_reservation', { reserva: $('#editReserva').value, tipo, separador: sep });
-        modal('reservationModal', false);
-        toast(d.message);
-        await refresh();
-      } catch (x) {
-        toast(x.message, true);
-      } finally {
-        load(false);
-      }
-    });
+    $('#assignBtn').addEventListener('click', () => assignSelected(false));
 
     $('#finishForm').addEventListener('submit', async e => {
       e.preventDefault();
